@@ -36,3 +36,76 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Project Specification: Stage 1 Kana Quiz Web App
+
+Follow the approved scope and architecture below without inventing unrequested features.
+
+### 1. Tech Stack & Constraints
+- **Framework:** Next.js (App Router, `16.5.3`) + TypeScript + Tailwind CSS (`4.3.3`).
+- **Package Manager:** `pnpm` (`pnpm@12.18.0`).
+- **State Management:** Zustand (session state only; **no** `localStorage` score/history persistence in Stage 1).
+- **Typing Input:** `wanakana` for real-time rōmaji-to-kana conversion and answer normalization.
+- **Testing:** Vitest for data validation, filtering, Fisher-Yates shuffle, distractor generation, and answer grading.
+- **Containerization:** Multi-stage `Dockerfile` (Node.js Alpine + `output: 'standalone'`), structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in without rewriting the quiz engine.
+
+### 2. Source Data & Known Bugs to Fix
+Raw source files in `data/`:
+- `data/hiragana.sql`
+- `data/katakana.sql`
+- `data/kana.json`
+- `data/learn_kanji.db` (alongside `data/kanji_jlpt.sql` and `data/all.json` — keep `kanji_jlpt` isolated; do not mix kanji into Stage 1 kana quizzes).
+
+Build a build-time sanitizer/validation script (`scripts/validate-kana.ts`) that outputs a typed static dataset (`src/data/kana.ts`) and enforces:
+1. Strip non-kana metadata/credit entries (such as index 0 in `kana.json`).
+2. Deduplicate `(script, kana)` pairs and fail/report conflicting `romaji` (e.g., `ドィ` having `dwi` vs `du` in `kana.json` / `katakana.sql`).
+3. Catch cross-script typos (e.g., `ゼぃ` in `hiragana.sql` / `kana.json`).
+4. Normalize placeholder romaji like `(pause)`, `(wa)`, `(wu)` into `acceptedRomaji` aliases + `displayNote`.
+5. Validate Unicode script ranges per `script` (`hiragana` vs `katakana`).
+
+### 3. Canonical Data Model (`src/types/kana.ts`)
+```ts
+export type KanaScript = 'hiragana' | 'katakana';
+export type KanaGroup =
+  | 'gojuuon'
+  | 'dakuon'
+  | 'handakuon'
+  | 'sokuon'
+  | 'youon'
+  | 'extended'
+  | 'sutegana';
+
+export interface KanaItem {
+  id: string; // deterministic, e.g. "h-gojuuon-a", "k-dakuon-ga"
+  script: KanaScript;
+  kana: string;
+  romaji: string;
+  acceptedRomaji: string[]; // e.g. ["shi", "si"], ["chi", "ti"], ["tsu", "tu"]
+  group: KanaGroup;
+  row: string; // e.g. "a", "k", "s", "t", "n", "h", "m", "y", "r", "w", "v", "special"
+  isArchaic: boolean; // ゐ/ゑ, ヰ/ヱ
+  displayNote?: string;
+}
+
+export type QuizMode = 'classic' | 'infinity';
+export type QuizDirection = 'kana-to-romaji' | 'romaji-to-kana';
+export type InputStyle = 'multiple-choice' | 'typing';
+
+export interface QuizConfig {
+  scripts: KanaScript[];
+  selectedGroups: KanaGroup[];
+  selectedRows: string[];
+  customIds: string[]; // optional individual character overrides
+  includeArchaic: boolean;
+  archaicIds: string[]; // individual archaic toggles + select-all
+  mode: QuizMode;
+  direction: QuizDirection;
+  inputStyle: InputStyle;
+}
+```
+
+### 4. Stage 1 Scope Guardrails
+- Keep the quiz engine decoupled from persistence/auth so Stage 2 can plug in cleanly.
+- Do **not** add `localStorage` score/history persistence in Stage 1.
+- Do **not** mix kanji (`kanji_jlpt`, `learn_kanji.db`) into Stage 1 kana quizzes.
+- Do **not** invent unrequested features beyond the approved Stage 1 scope.

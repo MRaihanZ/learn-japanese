@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Learn Japanese — Kana Quiz Web App (Stage 1)
+
+A Next.js (App Router) + TypeScript web application for practicing Japanese **Hiragana** and **Katakana** with multiple-choice and typing modes.
+
+> **Current Phase:** Stage 1 (session-only kana quiz engine; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in without rewriting the quiz engine.
+
+## Tech Stack
+
+- **Framework:** Next.js `16.5.3` (App Router) + React `19.3.1` + TypeScript
+- **Styling:** Tailwind CSS `4.3.3`
+- **State:** Zustand (session state only — no `localStorage` persistence in Stage 1)
+- **Typing Input:** `wanakana` (real-time rōmaji-to-kana conversion and answer normalization)
+- **Testing:** Vitest (data validation, filtering, Fisher-Yates shuffle, distractor generation, answer grading)
+- **Containerization:** Multi-stage `Dockerfile` (Node.js Alpine + `output: 'standalone'`)
+- **Package Manager:** `pnpm` (`pnpm@12.18.0`)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `pnpm dev` — Start the Next.js development server
+- `pnpm build` — Build for production
+- `pnpm start` — Start the production server
+- `pnpm lint` — Run ESLint
 
-## Learn More
+## Source Data & Sanitization Pipeline
 
-To learn more about Next.js, take a look at the following resources:
+Raw source files live in `data/`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `data/hiragana.sql`
+- `data/katakana.sql`
+- `data/kana.json`
+- `data/learn_kanji.db` (kept isolated; **do not** mix `kanji_jlpt` into Stage 1 kana quizzes)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Planned build-time sanitizer/validation script: `scripts/validate-kana.ts` → outputs typed static dataset `src/data/kana.ts`.
 
-## Deploy on Vercel
+Validation rules enforced:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Strip non-kana metadata/credit entries (such as index `0` in `kana.json`).
+2. Deduplicate `(script, kana)` pairs and fail/report conflicting `romaji` (e.g., `ドィ` having `dwi` vs `du` in `kana.json` / `katakana.sql`).
+3. Catch cross-script typos (e.g., `ゼぃ` in `hiragana.sql` / `kana.json`).
+4. Normalize placeholder romaji like `(pause)`, `(wa)`, `(wu)` into `acceptedRomaji` aliases + `displayNote`.
+5. Validate Unicode script ranges per `script` (`hiragana` vs `katakana`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Canonical Data Model (`src/types/kana.ts`)
+
+```ts
+export type KanaScript = 'hiragana' | 'katakana';
+export type KanaGroup =
+  | 'gojuuon'
+  | 'dakuon'
+  | 'handakuon'
+  | 'sokuon'
+  | 'youon'
+  | 'extended'
+  | 'sutegana';
+
+export interface KanaItem {
+  id: string; // deterministic, e.g. "h-gojuuon-a", "k-dakuon-ga"
+  script: KanaScript;
+  kana: string;
+  romaji: string;
+  acceptedRomaji: string[]; // e.g. ["shi", "si"], ["chi", "ti"], ["tsu", "tu"]
+  group: KanaGroup;
+  row: string; // e.g. "a", "k", "s", "t", "n", "h", "m", "y", "r", "w", "v", "special"
+  isArchaic: boolean; // ゐ/ゑ, ヰ/ヱ
+  displayNote?: string;
+}
+
+export type QuizMode = 'classic' | 'infinity';
+export type QuizDirection = 'kana-to-romaji' | 'romaji-to-kana';
+export type InputStyle = 'multiple-choice' | 'typing';
+
+export interface QuizConfig {
+  scripts: KanaScript[];
+  selectedGroups: KanaGroup[];
+  selectedRows: string[];
+  customIds: string[]; // optional individual character overrides
+  includeArchaic: boolean;
+  archaicIds: string[]; // individual archaic toggles + select-all
+  mode: QuizMode;
+  direction: QuizDirection;
+  inputStyle: InputStyle;
+}
+```
+
+## Roadmap
+
+- **Stage 1 (Current):** Data sanitizer (`scripts/validate-kana.ts`), typed dataset (`src/data/kana.ts`), canonical types (`src/types/kana.ts`), decoupled quiz engine, Zustand session store, `wanakana` typing input, Vitest test suite, and multi-stage standalone `Dockerfile`.
+- **Stage 2 (Planned):** Accounts, authentication, database persistence, and scoreboard plugged into the Stage 1 quiz engine.
+
+## Credits & License
+
+See [CREDITS.md](./CREDITS.md) and [LICENSE](./LICENSE).
