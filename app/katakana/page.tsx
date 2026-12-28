@@ -1,6 +1,6 @@
 import Link from "next/link";
 import GroupFilterButton from "../_components/group-filter-button";
-import GroupSelectionCard from "../_components/group-selection-card";
+import KanaGroupSelector from "../_components/kana-group-selector";
 import katakanaGroupsData from "../_data/katakana-groups.json";
 import type { KanaGroupCardData } from "../_types/kana-group";
 
@@ -61,15 +61,10 @@ export default function KatakanaPage() {
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-3.5">
-            {KATAKANA_GROUPS.map((group) => (
-              <GroupSelectionCard
-                key={group.label}
-                {...group}
-                className={STANDARD_CARD_CLASS}
-              />
-            ))}
-          </div>
+          <KanaGroupSelector
+            groups={KATAKANA_GROUPS}
+            cardClassName={STANDARD_CARD_CLASS}
+          />
         </div>
 
         <aside className="flex flex-col gap-6 lg:col-span-1">

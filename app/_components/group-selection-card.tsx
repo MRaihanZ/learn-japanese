@@ -3,6 +3,7 @@ import KanaCharTile from "./kana-char-tile";
 
 export interface GroupSelectionCardProps extends KanaGroupCardData {
   className?: string;
+  onToggle?: () => void;
 }
 
 export default function GroupSelectionCard({
@@ -12,17 +13,26 @@ export default function GroupSelectionCard({
   selected = true,
   hasMore = false,
   className = "",
+  onToggle,
 }: GroupSelectionCardProps) {
   return (
-    <div
-      className={`flex flex-col rounded-xl border p-3.5 transition-colors ${
+    <label
+      className={`flex cursor-pointer flex-col rounded-xl border p-3.5 transition-colors select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#2b4c7e] has-[:focus-visible]:ring-offset-2 ${
         selected
-          ? "border-stone-200 bg-white shadow-2xs"
-          : "border-stone-200/80 bg-stone-50/40"
+          ? "border-stone-200 bg-white shadow-2xs hover:border-[#2b4c7e]/40"
+          : "border-stone-200/80 bg-stone-50/40 hover:border-stone-300"
       } ${className}`}
     >
+      <input
+        type="checkbox"
+        checked={selected}
+        onChange={onToggle}
+        readOnly={!onToggle}
+        className="sr-only"
+      />
+
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
@@ -74,6 +84,6 @@ export default function GroupSelectionCard({
           <span className="px-1 text-sm font-medium text-stone-400">...</span>
         )}
       </div>
-    </div>
+    </label>
   );
 }
