@@ -1,16 +1,7 @@
+import type { KanaGroupCardData } from "../_types/kana-group";
 import KanaCharTile from "./kana-char-tile";
 
-export interface GroupSelectionItem {
-  kana: string;
-  romaji: string;
-}
-
-export interface GroupSelectionCardProps {
-  label: string;
-  badge: string;
-  items: GroupSelectionItem[];
-  selected?: boolean;
-  hasMore?: boolean;
+export interface GroupSelectionCardProps extends KanaGroupCardData {
   className?: string;
 }
 

@@ -1,0 +1,271 @@
+[
+  {
+    "label": "A",
+    "badge": "5/5",
+    "items": [
+      { "kana": "あ", "romaji": "a" },
+      { "kana": "い", "romaji": "i" },
+      { "kana": "う", "romaji": "u" },
+      { "kana": "え", "romaji": "e" },
+      { "kana": "お", "romaji": "o" }
+    ]
+  },
+  {
+    "label": "K",
+    "badge": "5/5",
+    "items": [
+      { "kana": "か", "romaji": "ka" },
+      { "kana": "き", "romaji": "ki" },
+      { "kana": "く", "romaji": "ku" },
+      { "kana": "け", "romaji": "ke" },
+      { "kana": "こ", "romaji": "ko" }
+    ]
+  },
+  {
+    "label": "S",
+    "badge": "5/5",
+    "items": [
+      { "kana": "さ", "romaji": "sa" },
+      { "kana": "し", "romaji": "shi" },
+      { "kana": "す", "romaji": "su" },
+      { "kana": "せ", "romaji": "se" },
+      { "kana": "そ", "romaji": "so" }
+    ]
+  },
+  {
+    "label": "T",
+    "badge": "5/5",
+    "items": [
+      { "kana": "た", "romaji": "ta" },
+      { "kana": "ち", "romaji": "chi" },
+      { "kana": "つ", "romaji": "tsu" },
+      { "kana": "て", "romaji": "te" },
+      { "kana": "と", "romaji": "to" }
+    ]
+  },
+  {
+    "label": "N",
+    "badge": "5/5",
+    "items": [
+      { "kana": "な", "romaji": "na" },
+      { "kana": "に", "romaji": "ni" },
+      { "kana": "ぬ", "romaji": "nu" },
+      { "kana": "ね", "romaji": "ne" },
+      { "kana": "の", "romaji": "no" }
+    ]
+  },
+  {
+    "label": "H",
+    "badge": "5/5",
+    "items": [
+      { "kana": "は", "romaji": "ha" },
+      { "kana": "ひ", "romaji": "hi" },
+      { "kana": "ふ", "romaji": "fu" },
+      { "kana": "へ", "romaji": "he" },
+      { "kana": "ほ", "romaji": "ho" }
+    ]
+  },
+  {
+    "label": "M",
+    "badge": "5/5",
+    "items": [
+      { "kana": "ま", "romaji": "ma" },
+      { "kana": "み", "romaji": "mi" },
+      { "kana": "む", "romaji": "mu" },
+      { "kana": "め", "romaji": "me" },
+      { "kana": "も", "romaji": "mo" }
+    ]
+  },
+  {
+    "label": "Y",
+    "badge": "3/3",
+    "items": [
+      { "kana": "や", "romaji": "ya" },
+      { "kana": "ゆ", "romaji": "yu" },
+      { "kana": "よ", "romaji": "yo" }
+    ]
+  },
+  {
+    "label": "R",
+    "badge": "5/5",
+    "items": [
+      { "kana": "ら", "romaji": "ra" },
+      { "kana": "り", "romaji": "ri" },
+      { "kana": "る", "romaji": "ru" },
+      { "kana": "れ", "romaji": "re" },
+      { "kana": "ろ", "romaji": "ro" }
+    ]
+  },
+  {
+    "label": "W / N",
+    "badge": "3/3",
+    "items": [
+      { "kana": "わ", "romaji": "wa" },
+      { "kana": "を", "romaji": "wo" },
+      { "kana": "ん", "romaji": "n" }
+    ]
+  },
+  {
+    "label": "G / Dakuon",
+    "badge": "5/5",
+    "items": [
+      { "kana": "が", "romaji": "ga" },
+      { "kana": "ぎ", "romaji": "gi" },
+      { "kana": "ぐ", "romaji": "gu" },
+      { "kana": "げ", "romaji": "ge" },
+      { "kana": "ご", "romaji": "go" }
+    ]
+  },
+  {
+    "label": "Z / Dakuon",
+    "badge": "5/5",
+    "items": [
+      { "kana": "ざ", "romaji": "za" },
+      { "kana": "じ", "romaji": "ji" },
+      { "kana": "ず", "romaji": "zu" },
+      { "kana": "ぜ", "romaji": "ze" },
+      { "kana": "ぞ", "romaji": "zo" }
+    ]
+  },
+  {
+    "label": "D / Dakuon",
+    "badge": "5/5",
+    "items": [
+      { "kana": "だ", "romaji": "da" },
+      { "kana": "ぢ", "romaji": "ji/dzu" },
+      { "kana": "づ", "romaji": "zu/dzu" },
+      { "kana": "で", "romaji": "de" },
+      { "kana": "ど", "romaji": "do" }
+    ]
+  },
+  {
+    "label": "B / Dakuon",
+    "badge": "5/5",
+    "items": [
+      { "kana": "ば", "romaji": "ba" },
+      { "kana": "び", "romaji": "bi" },
+      { "kana": "ぶ", "romaji": "bu" },
+      { "kana": "べ", "romaji": "be" },
+      { "kana": "ぼ", "romaji": "bo" }
+    ]
+  },
+  {
+    "label": "P / Handakuon",
+    "badge": "5/5",
+    "items": [
+      { "kana": "ぱ", "romaji": "pa" },
+      { "kana": "ぴ", "romaji": "pi" },
+      { "kana": "ぷ", "romaji": "pu" },
+      { "kana": "ぺ", "romaji": "pe" },
+      { "kana": "ぽ", "romaji": "po" }
+    ]
+  },
+  {
+    "label": "KY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "きゃ", "romaji": "kya" },
+      { "kana": "きゅ", "romaji": "kyu" },
+      { "kana": "きょ", "romaji": "kyo" }
+    ]
+  },
+  {
+    "label": "GY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "ぎゃ", "romaji": "gya" },
+      { "kana": "ぎゅ", "romaji": "gyu" },
+      { "kana": "ぎょ", "romaji": "gyo" }
+    ]
+  },
+  {
+    "label": "SH / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "しゃ", "romaji": "sha" },
+      { "kana": "しゅ", "romaji": "shu" },
+      { "kana": "しょ", "romaji": "sho" }
+    ]
+  },
+  {
+    "label": "J / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "じゃ", "romaji": "ja" },
+      { "kana": "じゅ", "romaji": "ju" },
+      { "kana": "じょ", "romaji": "jo" }
+    ]
+  },
+  {
+    "label": "CH / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "ちゃ", "romaji": "cha" },
+      { "kana": "ちゅ", "romaji": "chu" },
+      { "kana": "ちょ", "romaji": "cho" }
+    ]
+  },
+  {
+    "label": "NY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "にゃ", "romaji": "nya" },
+      { "kana": "にゅ", "romaji": "nyu" },
+      { "kana": "にょ", "romaji": "nyo" }
+    ]
+  },
+  {
+    "label": "HY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "ひゃ", "romaji": "hya" },
+      { "kana": "ひゅ", "romaji": "hyu" },
+      { "kana": "ひょ", "romaji": "hyo" }
+    ]
+  },
+  {
+    "label": "BY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "びゃ", "romaji": "bya" },
+      { "kana": "びゅ", "romaji": "byu" },
+      { "kana": "びょ", "romaji": "byo" }
+    ]
+  },
+  {
+    "label": "PY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "ぴゃ", "romaji": "pya" },
+      { "kana": "ぴゅ", "romaji": "pyu" },
+      { "kana": "ぴょ", "romaji": "pyo" }
+    ]
+  },
+  {
+    "label": "MY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "みゃ", "romaji": "mya" },
+      { "kana": "みゅ", "romaji": "myu" },
+      { "kana": "みょ", "romaji": "myo" }
+    ]
+  },
+  {
+    "label": "RY / Yōon",
+    "badge": "3/3",
+    "items": [
+      { "kana": "りゃ", "romaji": "rya" },
+      { "kana": "りゅ", "romaji": "ryu" },
+      { "kana": "りょ", "romaji": "ryo" }
+    ]
+  },
+  {
+    "label": "Archaic",
+    "badge": "2 chars",
+    "selected": false,
+    "items": [
+      { "kana": "ゐ", "romaji": "wi" },
+      { "kana": "ゑ", "romaji": "we" }
+    ]
+  }
+]
