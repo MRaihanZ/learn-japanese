@@ -419,12 +419,12 @@ export default function HiraganaPage() {
               </div>
             </dl>
 
-            <button
-              type="button"
-              className="mt-5 w-full cursor-pointer rounded-xl bg-[#2b4c7e] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#233e68] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2"
+            <Link
+              href="/hiragana/quiz"
+              className="mt-5 block w-full rounded-xl bg-[#2b4c7e] px-4 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#233e68] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2"
             >
               Start Hiragana Quiz →
-            </button>
+            </Link>
 
             <Link
               href="/"
