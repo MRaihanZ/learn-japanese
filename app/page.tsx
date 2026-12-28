@@ -20,8 +20,8 @@ const QUIZ_SCRIPTS = [
     sample: "ア イ ウ エ オ ...",
   },
   {
-    href: "/both",
-    title: "Both Scripts",
+    href: "/hirakata",
+    title: "Hiragana & Katakana",
     subtitle: "ひらがな & カタカナ",
     glyph: (
       <span className="relative flex h-28 w-28 items-center justify-center">

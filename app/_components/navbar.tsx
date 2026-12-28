@@ -45,6 +45,12 @@ export default function Navbar() {
           >
             Katakana
           </Link>
+          <Link
+            href="/hirakata"
+            className="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
+          >
+            Hiragana & Katakana
+          </Link>
           {/*<Link
             href="/about"
             className="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
