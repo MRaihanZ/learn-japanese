@@ -31,7 +31,19 @@ export default function Navbar() {
             href="/"
             className="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
           >
-            Practice
+            Home
+          </Link>
+          <Link
+            href="/hiragana"
+            className="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
+          >
+            Hiragana
+          </Link>
+          <Link
+            href="/katakana"
+            className="text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
+          >
+            Katakana
           </Link>
           {/*<Link
             href="/about"
