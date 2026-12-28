@@ -1,6 +1,7 @@
 [
   {
     "label": "A",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "ア", "romaji": "a" },
@@ -12,6 +13,7 @@
   },
   {
     "label": "K",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "カ", "romaji": "ka" },
@@ -23,6 +25,7 @@
   },
   {
     "label": "S",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "サ", "romaji": "sa" },
@@ -34,6 +37,7 @@
   },
   {
     "label": "T",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "タ", "romaji": "ta" },
@@ -45,6 +49,7 @@
   },
   {
     "label": "N",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "ナ", "romaji": "na" },
@@ -56,6 +61,7 @@
   },
   {
     "label": "H",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "ハ", "romaji": "ha" },
@@ -67,6 +73,7 @@
   },
   {
     "label": "M",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "マ", "romaji": "ma" },
@@ -78,6 +85,7 @@
   },
   {
     "label": "Y",
+    "group": "gojuuon",
     "badge": "3/3",
     "items": [
       { "kana": "ヤ", "romaji": "ya" },
@@ -87,6 +95,7 @@
   },
   {
     "label": "R",
+    "group": "gojuuon",
     "badge": "5/5",
     "items": [
       { "kana": "ラ", "romaji": "ra" },
@@ -98,6 +107,7 @@
   },
   {
     "label": "W / N",
+    "group": "gojuuon",
     "badge": "3/3",
     "items": [
       { "kana": "ワ", "romaji": "wa" },
@@ -107,6 +117,7 @@
   },
   {
     "label": "G / Dakuon",
+    "group": "dakuon",
     "badge": "5/5",
     "items": [
       { "kana": "ガ", "romaji": "ga" },
@@ -118,6 +129,7 @@
   },
   {
     "label": "Z / Dakuon",
+    "group": "dakuon",
     "badge": "5/5",
     "items": [
       { "kana": "ザ", "romaji": "za" },
@@ -129,6 +141,7 @@
   },
   {
     "label": "D / Dakuon",
+    "group": "dakuon",
     "badge": "5/5",
     "items": [
       { "kana": "ダ", "romaji": "da" },
@@ -140,6 +153,7 @@
   },
   {
     "label": "B / Dakuon",
+    "group": "dakuon",
     "badge": "5/5",
     "items": [
       { "kana": "バ", "romaji": "ba" },
@@ -151,6 +165,7 @@
   },
   {
     "label": "P / Handakuon",
+    "group": "handakuon",
     "badge": "5/5",
     "items": [
       { "kana": "パ", "romaji": "pa" },
@@ -162,6 +177,7 @@
   },
   {
     "label": "KY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "キャ", "romaji": "kya" },
@@ -171,6 +187,7 @@
   },
   {
     "label": "GY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ギャ", "romaji": "gya" },
@@ -180,6 +197,7 @@
   },
   {
     "label": "SH / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "シャ", "romaji": "sha" },
@@ -189,6 +207,7 @@
   },
   {
     "label": "J / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ジャ", "romaji": "ja" },
@@ -198,6 +217,7 @@
   },
   {
     "label": "CH / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "チャ", "romaji": "cha" },
@@ -207,6 +227,7 @@
   },
   {
     "label": "NY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ニャ", "romaji": "nya" },
@@ -216,6 +237,7 @@
   },
   {
     "label": "HY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ヒャ", "romaji": "hya" },
@@ -225,6 +247,7 @@
   },
   {
     "label": "BY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ビャ", "romaji": "bya" },
@@ -234,6 +257,7 @@
   },
   {
     "label": "PY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ピャ", "romaji": "pya" },
@@ -243,6 +267,7 @@
   },
   {
     "label": "MY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "ミャ", "romaji": "mya" },
@@ -252,6 +277,7 @@
   },
   {
     "label": "RY / Yōon",
+    "group": "youon",
     "badge": "3/3",
     "items": [
       { "kana": "リャ", "romaji": "rya" },
@@ -261,6 +287,7 @@
   },
   {
     "label": "Archaic",
+    "group": "archaic",
     "badge": "2 chars",
     "selected": false,
     "items": [

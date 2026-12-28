@@ -15,7 +15,7 @@ const FILTER_BUTTONS = [
 const STANDARD_CARD_CLASS =
   "w-full sm:w-[calc(50%-0.4375rem)] xl:w-[calc(33.333%-0.5834rem)]";
 
-const KATAKANA_GROUPS: KanaGroupCardData[] = katakanaGroupsData;
+const KATAKANA_GROUPS = katakanaGroupsData as KanaGroupCardData[];
 
 const CONFIG_GROUPS = [
   {
