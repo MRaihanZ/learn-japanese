@@ -5,7 +5,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-stone-200/80 bg-[#fcfbf9]/95 backdrop-blur supports-[backdrop-filter]:bg-[#fcfbf9]/85">
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6"
+        className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6"
       >
         <Link
           href="/"

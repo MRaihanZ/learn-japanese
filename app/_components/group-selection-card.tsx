@@ -11,6 +11,7 @@ export interface GroupSelectionCardProps {
   items: GroupSelectionItem[];
   selected?: boolean;
   hasMore?: boolean;
+  className?: string;
 }
 
 export default function GroupSelectionCard({
@@ -19,6 +20,7 @@ export default function GroupSelectionCard({
   items,
   selected = true,
   hasMore = false,
+  className = "",
 }: GroupSelectionCardProps) {
   return (
     <div
@@ -26,7 +28,7 @@ export default function GroupSelectionCard({
         selected
           ? "border-stone-200 bg-white shadow-2xs"
           : "border-stone-200/80 bg-stone-50/40"
-      }`}
+      } ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
