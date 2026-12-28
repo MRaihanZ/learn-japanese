@@ -1,16 +1,7 @@
 import Link from "next/link";
-import GroupFilterButton from "../_components/group-filter-button";
 import KanaGroupSelector from "../_components/kana-group-selector";
 import katakanaGroupsData from "../_data/katakana-groups.json";
 import type { KanaGroupCardData } from "../_types/kana-group";
-
-const FILTER_BUTTONS = [
-  "Select All",
-  "Deselect All",
-  "Basic (Gojūon)",
-  "Voiced (Dakuon)",
-  "Yōon (Combinations)",
-];
 
 const STANDARD_CARD_CLASS =
   "w-full sm:w-[calc(50%-0.4375rem)] xl:w-[calc(33.333%-0.5834rem)]";
@@ -54,12 +45,6 @@ export default function KatakanaPage() {
           <h2 className="text-lg font-semibold tracking-tight text-stone-900">
             Select Character Groups
           </h2>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {FILTER_BUTTONS.map((label) => (
-              <GroupFilterButton key={label}>{label}</GroupFilterButton>
-            ))}
-          </div>
 
           <KanaGroupSelector
             groups={KATAKANA_GROUPS}
