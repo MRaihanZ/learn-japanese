@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { HIRAGANA_ITEMS, KATAKANA_ITEMS } from "../app/_data/kana";
 import {
+  RANDOM_MAX_CHARS_PER_WORD,
+  RANDOM_MIN_CHARS_PER_WORD,
   clampCharsPerWord,
   clampWordCount,
   computeReadingStats,
@@ -8,7 +10,10 @@ import {
   gradeReadingWord,
   isReadingInputPrefixValid,
 } from "../app/_lib/reading-engine";
-import { buildReadingTitle } from "../app/_lib/reading-format";
+import {
+  buildReadingTitle,
+  formatWordLengthLabel,
+} from "../app/_lib/reading-format";
 import { buildReadingConfigFromSelection } from "../app/_lib/reading-setup";
 import { useReadingStore } from "../app/_store/reading-store";
 import type { ReadingWord } from "../app/_types/reading";
@@ -174,6 +179,31 @@ describe("reading engine", () => {
     expect(buildReadingTitle("katakana", 20, 4)).toBe(
       "Katakana Reading • 20 words (4 chars/word)",
     );
+    expect(buildReadingTitle("hiragana", 20, 4, "random")).toBe(
+      "Hiragana Reading • 20 words (2–5 chars/word)",
+    );
+    expect(formatWordLengthLabel("random", 4)).toBe("2–5 chars/word");
+    expect(formatWordLengthLabel("fixed", 1)).toBe("1 char/word");
+  });
+
+  it("varies word length randomly within 2–5 characters in random length mode", () => {
+    const aRow = HIRAGANA_ITEMS.filter((item) => item.row === "a");
+    const words = generateReadingWords(
+      aRow,
+      30,
+      4,
+      "kana-to-romaji",
+      makeSeededRng(42),
+      "random",
+    );
+
+    expect(words).toHaveLength(30);
+    const lengths = new Set(words.map((word) => word.items.length));
+    for (const length of lengths) {
+      expect(length).toBeGreaterThanOrEqual(RANDOM_MIN_CHARS_PER_WORD);
+      expect(length).toBeLessThanOrEqual(RANDOM_MAX_CHARS_PER_WORD);
+    }
+    expect(lengths.size).toBeGreaterThan(1);
   });
 });
 

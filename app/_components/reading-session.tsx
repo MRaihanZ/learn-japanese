@@ -10,6 +10,7 @@ import {
 } from "../_lib/reading-engine";
 import {
   buildReadingTitle,
+  formatWordLengthLabel,
   getReadingShortcutHint,
 } from "../_lib/reading-format";
 import { useReadingStore } from "../_store/reading-store";
@@ -71,7 +72,16 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
   }
 
   const elapsedTime = formatElapsedTime(Math.floor(elapsedMs / 1000));
-  const title = buildReadingTitle(script, words.length, config.charsPerWord);
+  const wordLengthLabel = formatWordLengthLabel(
+    config.wordLengthMode,
+    config.charsPerWord,
+  );
+  const title = buildReadingTitle(
+    script,
+    words.length,
+    config.charsPerWord,
+    config.wordLengthMode,
+  );
 
   function handleExit() {
     resetSession();
@@ -97,7 +107,7 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
         />
         <ReadingSummary
           script={script}
-          charsPerWord={config.charsPerWord}
+          wordLengthLabel={wordLengthLabel}
           stats={stats}
           bestStreak={bestStreak}
           elapsedTime={elapsedTime}
@@ -148,8 +158,7 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
               {config.direction === "kana-to-romaji"
                 ? "Kana → Rōmaji"
                 : "Rōmaji → Kana"}{" "}
-              • {config.charsPerWord}{" "}
-              {config.charsPerWord === 1 ? "char" : "chars"}/word
+              • {wordLengthLabel}
             </span>
             {isMixedRomajiToKana && (
               <span className="inline-flex items-center rounded-full bg-[#2b4c7e]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2b4c7e]">

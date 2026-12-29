@@ -1,6 +1,7 @@
 import type { KanaItem, KanaScript, QuizConfig } from "./kana";
 
 export type GameType = "quiz" | "reading";
+export type WordLengthMode = "random" | "fixed";
 
 export interface ReadingConfig
   extends Pick<
@@ -14,6 +15,7 @@ export interface ReadingConfig
     | "direction"
   > {
   wordCount: number;
+  wordLengthMode: WordLengthMode;
   charsPerWord: number;
 }
 

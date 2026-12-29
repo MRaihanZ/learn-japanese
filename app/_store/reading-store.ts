@@ -67,6 +67,8 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
       config.wordCount,
       config.charsPerWord,
       config.direction,
+      Math.random,
+      config.wordLengthMode,
     );
 
     set({

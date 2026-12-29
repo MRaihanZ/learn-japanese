@@ -3,6 +3,7 @@ import type {
   ReadingStats,
   ReadingWord,
   ReadingWordResult,
+  WordLengthMode,
 } from "../_types/reading";
 import {
   type RandomFn,
@@ -18,7 +19,15 @@ export const DEFAULT_CHARS_PER_WORD = 4;
 export const MIN_CHARS_PER_WORD = 1;
 export const MAX_CHARS_PER_WORD = 12;
 
+export const RANDOM_MIN_CHARS_PER_WORD = 2;
+export const RANDOM_MAX_CHARS_PER_WORD = 5;
+
 const AMBIGUOUS_AFTER_N_REGEX = /^[aiueoyn]/;
+
+export function pickRandomWordLength(rng: RandomFn = Math.random): number {
+  const span = RANDOM_MAX_CHARS_PER_WORD - RANDOM_MIN_CHARS_PER_WORD + 1;
+  return RANDOM_MIN_CHARS_PER_WORD + Math.floor(rng() * span);
+}
 
 export function clampWordCount(value: number): number {
   if (!Number.isFinite(value)) {
@@ -162,12 +171,17 @@ export function generateReadingWords(
   charsPerWord: number,
   direction: QuizDirection,
   rng: RandomFn = Math.random,
+  wordLengthMode: WordLengthMode = "fixed",
 ): ReadingWord[] {
   const safeCount = clampWordCount(wordCount);
   const words: ReadingWord[] = [];
 
   for (let i = 0; i < safeCount; i += 1) {
-    words.push(generateReadingWord(pool, charsPerWord, direction, i, rng));
+    const length =
+      wordLengthMode === "random"
+        ? pickRandomWordLength(rng)
+        : clampCharsPerWord(charsPerWord);
+    words.push(generateReadingWord(pool, length, direction, i, rng));
   }
 
   return words;

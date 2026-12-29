@@ -1,12 +1,28 @@
 import { GROUP_LABEL_META, getKanaItemsForScript } from "../_data/kana";
 import type { KanaGroup, KanaScript, QuizDirection } from "../_types/kana";
-import type { GameType, ReadingConfig } from "../_types/reading";
+import type { GameType, ReadingConfig, WordLengthMode } from "../_types/reading";
 import { resolveSelectedKanaIds } from "./quiz-setup";
-import { clampCharsPerWord, clampWordCount } from "./reading-engine";
+import {
+  RANDOM_MAX_CHARS_PER_WORD,
+  RANDOM_MIN_CHARS_PER_WORD,
+  clampCharsPerWord,
+  clampWordCount,
+} from "./reading-engine";
 
 export const GAME_TYPE_OPTIONS: readonly { value: GameType; label: string }[] = [
   { value: "quiz", label: "Quiz Mode" },
   { value: "reading", label: "Reading Mode" },
+];
+
+export const WORD_LENGTH_MODE_OPTIONS: readonly {
+  value: WordLengthMode;
+  label: string;
+}[] = [
+  {
+    value: "random",
+    label: `Random (${RANDOM_MIN_CHARS_PER_WORD}–${RANDOM_MAX_CHARS_PER_WORD})`,
+  },
+  { value: "fixed", label: "Custom" },
 ];
 
 export const WORD_COUNT_PRESETS: readonly number[] = [10, 20, 30, 50];
@@ -16,6 +32,7 @@ export interface BuildReadingConfigInput {
   selectedLabels: readonly string[];
   direction: QuizDirection;
   wordCount: number;
+  wordLengthMode?: WordLengthMode;
   charsPerWord: number;
 }
 
@@ -24,6 +41,7 @@ export function buildReadingConfigFromSelection({
   selectedLabels,
   direction,
   wordCount,
+  wordLengthMode = "fixed",
   charsPerWord,
 }: BuildReadingConfigInput): ReadingConfig {
   const selectedGroups = new Set<KanaGroup>();
@@ -59,6 +77,7 @@ export function buildReadingConfigFromSelection({
     archaicIds,
     direction,
     wordCount: clampWordCount(wordCount),
+    wordLengthMode,
     charsPerWord: clampCharsPerWord(charsPerWord),
   };
 }
@@ -68,6 +87,7 @@ export interface BuildMixedReadingConfigInput {
   katakanaLabels: readonly string[];
   direction: QuizDirection;
   wordCount: number;
+  wordLengthMode?: WordLengthMode;
   charsPerWord: number;
 }
 
@@ -76,6 +96,7 @@ export function buildMixedReadingConfigFromSelection({
   katakanaLabels,
   direction,
   wordCount,
+  wordLengthMode = "fixed",
   charsPerWord,
 }: BuildMixedReadingConfigInput): ReadingConfig {
   const hiraganaIds = resolveSelectedKanaIds("hiragana", hiraganaLabels);
@@ -98,6 +119,7 @@ export function buildMixedReadingConfigFromSelection({
     archaicIds: [],
     direction,
     wordCount: clampWordCount(wordCount),
+    wordLengthMode,
     charsPerWord: clampCharsPerWord(charsPerWord),
   };
 }

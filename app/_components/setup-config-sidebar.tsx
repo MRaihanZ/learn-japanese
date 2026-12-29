@@ -11,13 +11,17 @@ import {
   MAX_WORD_COUNT,
   MIN_CHARS_PER_WORD,
   MIN_WORD_COUNT,
+  RANDOM_MAX_CHARS_PER_WORD,
+  RANDOM_MIN_CHARS_PER_WORD,
 } from "../_lib/reading-engine";
+import { formatWordLengthLabel } from "../_lib/reading-format";
 import {
   GAME_TYPE_OPTIONS,
   WORD_COUNT_PRESETS,
+  WORD_LENGTH_MODE_OPTIONS,
 } from "../_lib/reading-setup";
 import type { InputStyle, QuizDirection, QuizMode } from "../_types/kana";
-import type { GameType } from "../_types/reading";
+import type { GameType, WordLengthMode } from "../_types/reading";
 
 export interface SetupConfigSidebarProps {
   gameType: GameType;
@@ -25,6 +29,7 @@ export interface SetupConfigSidebarProps {
   direction: QuizDirection;
   inputStyle: InputStyle;
   wordCountInput: string;
+  wordLengthMode: WordLengthMode;
   charsPerWordInput: string;
   parsedWordCount: number;
   parsedCharsPerWord: number;
@@ -38,6 +43,7 @@ export interface SetupConfigSidebarProps {
   onInputStyleChange: (value: InputStyle) => void;
   onWordCountChange: (value: string) => void;
   onWordCountBlur: () => void;
+  onWordLengthModeChange: (value: WordLengthMode) => void;
   onCharsPerWordChange: (value: string) => void;
   onCharsPerWordBlur: () => void;
   onStart: () => void;
@@ -49,6 +55,7 @@ export default function SetupConfigSidebar({
   direction,
   inputStyle,
   wordCountInput,
+  wordLengthMode,
   charsPerWordInput,
   parsedWordCount,
   parsedCharsPerWord,
@@ -62,6 +69,7 @@ export default function SetupConfigSidebar({
   onInputStyleChange,
   onWordCountChange,
   onWordCountBlur,
+  onWordLengthModeChange,
   onCharsPerWordChange,
   onCharsPerWordBlur,
   onStart,
@@ -220,25 +228,59 @@ export default function SetupConfigSidebar({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <label
-                    htmlFor="reading-chars-per-word"
+                    htmlFor={
+                      wordLengthMode === "fixed"
+                        ? "reading-chars-per-word"
+                        : undefined
+                    }
                     className="text-xs font-medium text-stone-700"
                   >
                     Characters per Word
                   </label>
-                  <span className="text-[11px] text-stone-400">
-                    {MIN_CHARS_PER_WORD}–{MAX_CHARS_PER_WORD}
-                  </span>
+                  {wordLengthMode === "fixed" && (
+                    <span className="text-[11px] text-stone-400">
+                      {MIN_CHARS_PER_WORD}–{MAX_CHARS_PER_WORD}
+                    </span>
+                  )}
                 </div>
-                <input
-                  id="reading-chars-per-word"
-                  type="number"
-                  min={MIN_CHARS_PER_WORD}
-                  max={MAX_CHARS_PER_WORD}
-                  value={charsPerWordInput}
-                  onChange={(event) => onCharsPerWordChange(event.target.value)}
-                  onBlur={onCharsPerWordBlur}
-                  className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-sm font-semibold tabular-nums text-stone-900 outline-none transition-colors focus:border-[#2b4c7e] focus:bg-white focus:ring-2 focus:ring-[#2b4c7e]/20"
-                />
+
+                <div className="mt-2 flex rounded-full border border-stone-200 bg-stone-50 p-1">
+                  {WORD_LENGTH_MODE_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={wordLengthMode === option.value}
+                      onClick={() => onWordLengthModeChange(option.value)}
+                      className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                        wordLengthMode === option.value
+                          ? "bg-[#2b4c7e] text-white shadow-2xs"
+                          : "text-stone-600 hover:text-stone-900"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+
+                {wordLengthMode === "fixed" ? (
+                  <input
+                    id="reading-chars-per-word"
+                    type="number"
+                    min={MIN_CHARS_PER_WORD}
+                    max={MAX_CHARS_PER_WORD}
+                    value={charsPerWordInput}
+                    onChange={(event) =>
+                      onCharsPerWordChange(event.target.value)
+                    }
+                    onBlur={onCharsPerWordBlur}
+                    className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-sm font-semibold tabular-nums text-stone-900 outline-none transition-colors focus:border-[#2b4c7e] focus:bg-white focus:ring-2 focus:ring-[#2b4c7e]/20"
+                  />
+                ) : (
+                  <p className="mt-2 text-[11px] text-stone-500">
+                    Each word varies randomly between {RANDOM_MIN_CHARS_PER_WORD}
+                    –{RANDOM_MAX_CHARS_PER_WORD} characters.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -306,7 +348,8 @@ export default function SetupConfigSidebar({
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-stone-500">Total Words:</dt>
                 <dd className="font-semibold text-stone-900">
-                  {parsedWordCount} ({parsedCharsPerWord} chars/word)
+                  {parsedWordCount} (
+                  {formatWordLengthLabel(wordLengthMode, parsedCharsPerWord)})
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">

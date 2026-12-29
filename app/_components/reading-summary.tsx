@@ -4,7 +4,7 @@ import type { ReadingStats, ReadingWordResult } from "../_types/reading";
 
 export interface ReadingSummaryProps {
   script: PracticeScript;
-  charsPerWord: number;
+  wordLengthLabel: string;
   stats: ReadingStats;
   bestStreak: number;
   elapsedTime: string;
@@ -15,7 +15,7 @@ export interface ReadingSummaryProps {
 
 export default function ReadingSummary({
   script,
-  charsPerWord,
+  wordLengthLabel,
   stats,
   bestStreak,
   elapsedTime,
@@ -31,7 +31,7 @@ export default function ReadingSummary({
       <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8">
         <div className="text-center">
           <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
-            {scriptLabel} • Reading Mode ({charsPerWord} chars/word)
+            {scriptLabel} • Reading Mode ({wordLengthLabel})
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
             Reading Drill Complete

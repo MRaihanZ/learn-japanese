@@ -34,7 +34,7 @@ import type {
   QuizMode,
 } from "../_types/kana";
 import type { KanaGroupCardData } from "../_types/kana-group";
-import type { GameType } from "../_types/reading";
+import type { GameType, WordLengthMode } from "../_types/reading";
 import GroupFilterButton from "./group-filter-button";
 import GroupSelectionCard from "./group-selection-card";
 import SetupConfigSidebar from "./setup-config-sidebar";
@@ -87,6 +87,8 @@ export default function KanaQuizSetup({
   const [wordCountInput, setWordCountInput] = useState<string>(
     String(DEFAULT_WORD_COUNT),
   );
+  const [wordLengthMode, setWordLengthMode] =
+    useState<WordLengthMode>("random");
   const [charsPerWordInput, setCharsPerWordInput] = useState<string>(
     String(DEFAULT_CHARS_PER_WORD),
   );
@@ -158,6 +160,7 @@ export default function KanaQuizSetup({
             katakanaLabels,
             direction,
             wordCount: parsedWordCount,
+            wordLengthMode,
             charsPerWord: parsedCharsPerWord,
           })
         : buildReadingConfigFromSelection({
@@ -165,6 +168,7 @@ export default function KanaQuizSetup({
             selectedLabels: singleLabels,
             direction,
             wordCount: parsedWordCount,
+            wordLengthMode,
             charsPerWord: parsedCharsPerWord,
           });
 
@@ -297,6 +301,7 @@ export default function KanaQuizSetup({
         direction={direction}
         inputStyle={inputStyle}
         wordCountInput={wordCountInput}
+        wordLengthMode={wordLengthMode}
         charsPerWordInput={charsPerWordInput}
         parsedWordCount={parsedWordCount}
         parsedCharsPerWord={parsedCharsPerWord}
@@ -310,6 +315,7 @@ export default function KanaQuizSetup({
         onInputStyleChange={setInputStyle}
         onWordCountChange={setWordCountInput}
         onWordCountBlur={handleWordCountBlur}
+        onWordLengthModeChange={setWordLengthMode}
         onCharsPerWordChange={setCharsPerWordInput}
         onCharsPerWordBlur={handleCharsPerWordBlur}
         onStart={handleStart}
