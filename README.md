@@ -8,28 +8,32 @@ A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicin
 
 ### Implemented
 - **Home & Script Selection (`/`):** Choose between Hiragana, Katakana, or mixed script practice.
-- **Interactive Quiz Setup (`/hiragana`, `/katakana`):**
+- **Interactive Setup (`/hiragana`, `/katakana`):**
   - 27 selectable character groups per script (106 characters total: 46 Gojūon, 20 Dakuon, 5 Handakuon, 33 Yōon, and 2 Archaic — Archaic defaults to unselected).
   - Quick filter controls (`Select All`, `Deselect All`, `Basic (Gojūon)`, `Voiced (Dakuon)`, `Yōon (Combinations)`, `Archaic`).
-  - Interactive configuration toggles for **Quiz Mode** (`Classic` / `Infinity`), **Quiz Direction** (`Kana → Rōmaji` / `Rōmaji → Kana`), and **Input Style** (`Multiple Choice` / `Typing Input`).
-  - Live selection summary with selected character count and estimated question count.
-- **Quiz UI Scaffolds (`/hiragana/quiz`, `/katakana/quiz`):**
-  - Dedicated quiz-mode navigation bar (title, accuracy, exit action, elapsed time), progress bar, question card, 2×2 multiple-choice grid, and bottom action bar with streak indicator and shortcut hints (currently rendered with static sample data).
+  - **Game Type Switcher:**
+    - **Quiz Mode:** Choose `Classic` / `Infinity`, `Kana → Rōmaji` / `Rōmaji → Kana`, and `Multiple Choice` / `Typing Input`.
+    - **Reading Mode:** Choose **Total Words** (`1–100`, default `20`, with `10 / 20 / 30 / 50` quick presets), **Characters per Word** (`1–12`, default `4`), and **Direction** (`Kana → Rōmaji` / `Rōmaji → Kana`).
+  - Live selection summary with selected character count and session details.
+- **Playable Quiz Flow (`/hiragana/quiz`, `/katakana/quiz`):**
+  - Session-only Zustand store (`app/_store/quiz-store.ts`) wired from setup to live quiz play (direct visits or refreshes without an active session redirect cleanly back to setup).
+  - Decoupled pure quiz engine (`app/_lib/quiz-engine.ts`) with pool filtering, Fisher-Yates shuffle, distinct distractor generation (including small-pool fallback), Hepburn/Kunrei alias grading, and real-time `wanakana` rōmaji-to-kana typing input.
+  - Keyboard shortcuts (`[1–4]` / `[A–D]` + `[Enter]`), live accuracy/streak/timer HUD, brief 800ms inline answer feedback with auto-advance, and a post-session summary screen with missed/skipped character review.
+- **Playable Reading Mode (`/hiragana/reading`, `/katakana/reading`):**
+  - Continuous Monkeytype-style word stream generated dynamically from the user's selected character groups (`app/_lib/reading-engine.ts`, `app/_store/reading-store.ts`).
+  - Single typing input with live typo prefix feedback, `wanakana` conversion in `Rōmaji → Kana`, multi-character Hepburn/Kunrei alias grading in `Kana → Rōmaji`, `[Space]` / `[Enter]` immediate word progression, live WPM, CPM, streak, and accuracy tracking, plus a post-drill summary with missed/skipped word review.
+- **Automated Tests:** Vitest unit tests covering dataset validation, quiz engine, reading engine, setup helpers, and Zustand store transitions (`pnpm test`).
 
-### In Progress / Planned for Stage 1
-- Build-time data sanitization/validation script (`scripts/validate-kana.ts`) generating a canonical typed kana dataset.
-- Zustand session store connecting setup configuration to the quiz pages.
-- Decoupled pure quiz engine (filtering, Fisher-Yates shuffle, distractor generation, answer grading/normalization).
-- Interactive quiz gameplay: live question progression, `wanakana` typing input mode, keyboard shortcuts, timer, and end-of-session results.
-- Vitest test suite covering data validation and quiz engine logic.
+### Remaining for Stage 1
+- Build-time raw data sanitization/validation script (`scripts/validate-kana.ts`) for `data/*.sql` and `data/kana.json`.
 - Multi-stage standalone `Dockerfile` (`output: 'standalone'`).
 
 ## Tech Stack
 
 - **Framework:** Next.js `16.5.3` (App Router, `cacheComponents`, `partialPrefetching`) + React `19.3.1` + TypeScript `5`
 - **Styling:** Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`)
-- **State:** Zustand `5` (installed; session state only in Stage 1)
-- **Typing Input:** `wanakana` `5` (installed; real-time rōmaji-to-kana conversion and answer normalization)
+- **State:** Zustand `5` (session state only — no `localStorage` persistence in Stage 1)
+- **Typing Input:** `wanakana` `5` (real-time rōmaji-to-kana conversion and answer normalization)
 - **Testing & Tooling:** Vitest `5`, `tsx`, ESLint `10` (`eslint-config-next`)
 - **Package Manager:** `pnpm` (`pnpm@12.18.0`)
 
@@ -42,32 +46,65 @@ app/
 ├── layout.tsx                       # Root layout (DefaultNavbar + Footer)
 ├── page.tsx                         # Home: script selection
 ├── hiragana/
-│   ├── page.tsx                     # Hiragana quiz setup
-│   └── quiz/page.tsx                # Hiragana quiz view (UI scaffold)
+│   ├── page.tsx                     # Hiragana setup (Quiz & Reading modes)
+│   ├── quiz/page.tsx                # Hiragana quiz route
+│   └── reading/page.tsx             # Hiragana reading drill route
 ├── katakana/
-│   ├── page.tsx                     # Katakana quiz setup
-│   └── quiz/page.tsx                # Katakana quiz view (UI scaffold)
+│   ├── page.tsx                     # Katakana setup (Quiz & Reading modes)
+│   ├── quiz/page.tsx                # Katakana quiz route
+│   └── reading/page.tsx             # Katakana reading drill route
 ├── hirakata/
 │   └── page.tsx                     # Reserved placeholder for mixed Hiragana & Katakana
 ├── _components/                     # Shared UI components
-│   ├── default-navbar.tsx           # Hides global navbar on */quiz routes
-│   ├── navbar.tsx                   # Default header & quiz HUD header
+│   ├── default-navbar.tsx           # Hides global navbar on */quiz and */reading routes
+│   ├── navbar.tsx                   # Default header & quiz/reading HUD header
 │   ├── footer.tsx                   # Site footer
 │   ├── script-card.tsx              # Home script selection card
-│   ├── kana-quiz-setup.tsx          # Interactive group & quiz configuration UI
+│   ├── kana-quiz-setup.tsx          # Interactive group, Quiz Mode & Reading Mode setup UI
 │   ├── kana-group-selector.tsx      # Standalone group selector (currently unused)
 │   ├── group-selection-card.tsx     # Selectable character group card
 │   ├── group-filter-button.tsx      # Filter pill button
 │   ├── kana-char-tile.tsx           # Individual kana/rōmaji preview tile
-│   ├── quiz-progress-bar.tsx        # Question progress indicator
-│   ├── quiz-question-card.tsx       # Prompt & target kana card
-│   ├── quiz-multiple-choice.tsx     # 2×2 multiple-choice answer grid
-│   └── quiz-action-bar.tsx          # Shortcut hints, streak, confirm/skip controls
-├── _data/                           # Curated UI group datasets
+│   ├── quiz-session.tsx             # Interactive quiz session runner
+│   ├── quiz-progress-bar.tsx        # Question/word progress indicator
+│   ├── quiz-question-card.tsx       # Prompt & target kana/rōmaji card
+│   ├── quiz-multiple-choice.tsx     # 2×2 multiple-choice answer grid with feedback
+│   ├── quiz-typing-input.tsx        # Typing input with live wanakana conversion
+│   ├── quiz-action-bar.tsx          # Shortcut hints, streak, confirm/skip/finish controls
+│   ├── quiz-summary.tsx             # End-of-quiz stats & missed character review
+│   ├── reading-session.tsx          # Continuous Reading Mode session runner
+│   ├── reading-word-stream.tsx      # Monkeytype-style word stream with live feedback
+│   ├── reading-typing-input.tsx     # Single input with Space/Enter word advance
+│   └── reading-summary.tsx          # End-of-reading WPM/CPM stats & word review
+├── _lib/                            # Pure quiz & reading engines, validation, setup & formatting
+│   ├── kana-validation.ts
+│   ├── quiz-engine.ts
+│   ├── quiz-setup.ts
+│   ├── quiz-format.ts
+│   ├── reading-engine.ts
+│   ├── reading-setup.ts
+│   └── reading-format.ts
+├── _store/
+│   ├── quiz-store.ts                # Zustand session-only quiz store
+│   └── reading-store.ts             # Zustand session-only reading store
+├── _hooks/                          # Client side-effect hooks
+│   ├── use-quiz-timer.ts
+│   ├── use-quiz-shortcuts.ts
+│   ├── use-quiz-auto-advance.ts
+│   └── use-reading-timer.ts
+├── _data/                           # Curated UI group JSONs & canonical normalized dataset
 │   ├── hiragana-groups.json
-│   └── katakana-groups.json
+│   ├── katakana-groups.json
+│   └── kana.ts
 └── _types/
-    └── kana-group.ts                # Setup group card TypeScript interfaces
+    ├── kana-group.ts                # Setup group card interfaces
+    ├── kana.ts                      # Canonical Stage 1 kana & quiz types
+    └── reading.ts                   # Reading Mode types
+tests/                               # Vitest unit test suite
+├── kana-data.test.ts
+├── quiz-engine.test.ts
+├── quiz-store.test.ts
+└── reading-engine.test.ts
 data/                                # Raw source datasets (not imported by app/)
 ├── hiragana.sql
 ├── katakana.sql
@@ -82,10 +119,12 @@ data/                                # Raw source datasets (not imported by app/
 | Route | Status | Description |
 | --- | --- | --- |
 | `/` | Implemented | Home page with script selection cards |
-| `/hiragana` | Implemented | Interactive Hiragana group selector and quiz configuration |
-| `/hiragana/quiz` | UI scaffold | Hiragana quiz layout (currently static sample data) |
-| `/katakana` | Implemented | Interactive Katakana group selector and quiz configuration |
-| `/katakana/quiz` | UI scaffold | Katakana quiz layout (currently static sample data) |
+| `/hiragana` | Implemented | Interactive Hiragana group selector with Quiz Mode & Reading Mode configuration |
+| `/hiragana/quiz` | Implemented | Live Hiragana quiz session (redirects to `/hiragana` if no active session) |
+| `/hiragana/reading` | Implemented | Continuous Hiragana reading drill (redirects to `/hiragana` if no active session) |
+| `/katakana` | Implemented | Interactive Katakana group selector with Quiz Mode & Reading Mode configuration |
+| `/katakana/quiz` | Implemented | Live Katakana quiz session (redirects to `/katakana` if no active session) |
+| `/katakana/reading` | Implemented | Continuous Katakana reading drill (redirects to `/katakana` if no active session) |
 | `/hirakata` | Placeholder | Reserved for combined Hiragana & Katakana practice |
 
 ## Getting Started
@@ -103,6 +142,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - `pnpm build` — Build for production
 - `pnpm start` — Start the production server
 - `pnpm lint` — Run ESLint
+- `pnpm test` — Run Vitest unit tests
+- `pnpm test:watch` — Run Vitest in watch mode
 
 ## Source Data & Planned Sanitization Pipeline
 

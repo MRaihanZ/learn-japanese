@@ -43,22 +43,27 @@ Follow the approved Stage 1 scope, conventions, and architecture below without i
 
 ### 1. Current Project Status
 
-The repository is mid-way through **Stage 1** (session-only Hiragana & Katakana quiz app):
+The core **Stage 1** Hiragana & Katakana quiz experience is implemented and playable:
 
 - **Implemented:**
   - Root layout (`app/layout.tsx`) with warm paper theme (`bg-[#faf9f6]`, `#fcfbf9` header, `#2b4c7e` accent), `DefaultNavbar`, and `Footer`.
   - Home script-selection page (`app/page.tsx`) with links to `/hiragana`, `/katakana`, and `/hirakata`.
-  - Interactive Hiragana & Katakana quiz setup pages (`app/hiragana/page.tsx`, `app/katakana/page.tsx`) powered by `app/_components/kana-quiz-setup.tsx` and curated group JSONs (`app/_data/hiragana-groups.json`, `app/_data/katakana-groups.json` — 27 groups / 106 characters per script: 46 Gojūon, 20 Dakuon, 5 Handakuon, 33 Yōon, 2 Archaic).
-  - Static UI scaffolds for quiz play (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`) using `Navbar` (quiz HUD mode), `QuizProgressBar`, `QuizQuestionCard`, `QuizMultipleChoice`, and `QuizActionBar`.
+  - Canonical types (`app/_types/kana.ts`) and normalized curated 212-item kana dataset (`app/_data/kana.ts`, derived from `app/_data/hiragana-groups.json` & `app/_data/katakana-groups.json` — 27 groups / 106 characters per script: 46 Gojūon, 20 Dakuon, 5 Handakuon, 33 Yōon, 2 Archaic, with canonical `romaji`, `acceptedRomaji` aliases, deterministic IDs, and disambiguation notes).
+  - Decoupled pure libraries in `app/_lib/`:
+    - `kana-validation.ts` — Unicode range, duplicate, and alias integrity checks.
+    - `quiz-engine.ts` — pool filtering, Fisher-Yates shuffle, distinct distractor generation with small-pool fallback, `wanakana` typing conversion, answer grading, and session stats.
+    - `quiz-setup.ts` — group/category selection math and `QuizConfig` builder.
+    - `quiz-format.ts` — timer, title, prompt, and spoiler-free subtitle formatters.
+    - `reading-engine.ts` — multi-character random kana word generation (avoiding ambiguous `ん` placement, disambiguating `ぢ`/`づ`), multi-character Hepburn/Kunrei alias grading, live prefix typo validation, and WPM/CPM/accuracy stats.
+    - `reading-setup.ts` & `reading-format.ts` — Reading Mode presets, `ReadingConfig` builder, and HUD title/hint formatters.
+  - Session-only Zustand stores (`app/_store/quiz-store.ts`, `app/_store/reading-store.ts`, no `localStorage`) and dedicated side-effect hooks (`app/_hooks/use-quiz-timer.ts`, `use-quiz-shortcuts.ts`, `use-quiz-auto-advance.ts`, `use-reading-timer.ts`).
+  - Interactive Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`), live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`) via `QuizSession`, and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, configurable chars/word `1–12`, Kana↔Rōmaji direction, live prefix validation, `[Space]`/`[Enter]` word advance, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
+  - Vitest configuration (`vitest.config.mts`, `pnpm test`, `pnpm test:watch`) with unit tests in `tests/`.
 - **Not Yet Implemented (Remaining Stage 1 Work):**
-  - Build-time data sanitizer/validator (`scripts/validate-kana.ts`) generating the canonical typed kana dataset.
-  - Zustand session store (`zustand` is installed but not yet wired) connecting `KanaQuizSetup` to the quiz routes.
-  - Decoupled pure quiz engine (filtering, Fisher-Yates shuffle, distractor generation, answer grading/normalization).
-  - Interactive quiz flow: live question progression, `wanakana` typing input component (`wanakana` is installed but not yet wired), keyboard shortcuts (`1–4`/`A–D`, `Enter`), elapsed timer, streak/accuracy tracking, and session summary view.
-  - Vitest configuration (`vitest` is installed, no `vitest.config.*`, tests, or `test` script yet).
+  - Build-time raw data sanitizer/validator (`scripts/validate-kana.ts`) for `data/hiragana.sql`, `data/katakana.sql`, and `data/kana.json` (deferred for now while using the curated 106-character-per-script dataset).
   - Multi-stage standalone `Dockerfile` and `output: "standalone"` in `next.config.ts`.
 - **Leave Untouched For Now:**
-  - `app/hirakata/page.tsx` is an empty placeholder route for combined Hiragana & Katakana practice. **Leave `app/hirakata/` alone unless explicitly asked to work on it.** (Note that an empty `page.tsx` can fail `next build` until implemented.)
+  - `app/hirakata/page.tsx` is an empty placeholder route for combined Hiragana & Katakana practice. **Leave `app/hirakata/` alone unless explicitly asked to work on it.** (Note that an empty `page.tsx` causes `.next/dev/types/validator.ts` type errors and fails `next build` until implemented.)
 
 ### 2. Tech Stack & Configuration
 
@@ -66,9 +71,9 @@ The repository is mid-way through **Stage 1** (session-only Hiragana & Katakana 
 - **Styling:** Tailwind CSS `4.3.3` via `@tailwindcss/turbopack` (`4.3.3`) configured in `next.config.ts` and loaded via `@import "tailwindcss";` in `app/globals.css`.
 - **Next.js Config (`next.config.ts`):** Enables `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and `@tailwindcss/turbopack`. `app/layout.tsx` uses Next.js 16's `LayoutProps<"/">`. Always check `node_modules/next/dist/docs/` before modifying Next.js config, routing, or caching/Suspense boundaries.
 - **Package Manager:** `pnpm` (`pnpm@12.18.0`); `pnpm-workspace.yaml` allows `esbuild` build scripts (`sharp` and `unrs-resolver` disabled).
-- **State Management:** `zustand` (`^5.1.1`) — session state only; **no** `localStorage` score/history persistence in Stage 1.
-- **Typing Input:** `wanakana` (`^5.3.1`) for real-time rōmaji-to-kana conversion and answer normalization.
-- **Testing & Scripts:** `vitest` (`^5.1.2`) and `tsx` (`^4.23.16`).
+- **State Management:** `zustand` (`^5.1.1`) in `app/_store/quiz-store.ts` — session state only; **no** `localStorage` score/history persistence in Stage 1.
+- **Typing Input:** `wanakana` (`^5.3.1`) for real-time rōmaji-to-kana conversion (`IMEMode`, `useObsoleteKana`, custom `dzu` mapping) and answer normalization.
+- **Testing & Scripts:** `vitest` (`^5.1.2`, configured in `vitest.config.mts`) and `tsx` (`^4.23.16`).
 - **Linting:** ESLint `^10` flat config (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`.
 - **Containerization (Planned):** Multi-stage `Dockerfile` (Node.js Alpine + `output: 'standalone'`), structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in without rewriting the quiz engine.
 
@@ -76,28 +81,32 @@ The repository is mid-way through **Stage 1** (session-only Hiragana & Katakana 
 
 This project uses a **root-level `app/` directory** (there is no `src/` folder; `tsconfig.json` maps `@/*` to `./*`):
 
-- `app/` — App Router pages and layouts:
+- `app/` — App Router pages and layouts (keep route `page.tsx` files thin):
   - `app/page.tsx` — Home script selection
-  - `app/hiragana/page.tsx` & `app/hiragana/quiz/page.tsx`
-  - `app/katakana/page.tsx` & `app/katakana/quiz/page.tsx`
+  - `app/hiragana/page.tsx`, `app/hiragana/quiz/page.tsx`, & `app/hiragana/reading/page.tsx`
+  - `app/katakana/page.tsx`, `app/katakana/quiz/page.tsx`, & `app/katakana/reading/page.tsx`
   - `app/hirakata/page.tsx` — Empty placeholder (leave alone for now)
-- `app/_components/` — Private folder for shared UI components (kebab-case filenames, PascalCase default exports):
-  - Navigation/Chrome: `default-navbar.tsx` (Client Component hiding global navbar on `*/quiz`), `navbar.tsx` (default nav + quiz HUD mode), `footer.tsx`
+- `app/_components/` — Private folder for presentation-focused UI components (kebab-case filenames, PascalCase default exports):
+  - Navigation/Chrome: `default-navbar.tsx` (Client Component hiding global navbar on `*/quiz` and `*/reading`), `navbar.tsx` (default nav + quiz/reading HUD mode), `footer.tsx`
   - Home/Setup: `script-card.tsx`, `kana-quiz-setup.tsx`, `kana-group-selector.tsx` *(currently unused)*, `group-selection-card.tsx`, `group-filter-button.tsx`, `kana-char-tile.tsx`
-  - Quiz UI: `quiz-progress-bar.tsx`, `quiz-question-card.tsx`, `quiz-multiple-choice.tsx`, `quiz-action-bar.tsx`
-- `app/_data/` — Curated UI group data currently consumed by setup pages (`hiragana-groups.json`, `katakana-groups.json`).
-- `app/_types/` — Shared TypeScript types (`kana-group.ts`).
+  - Quiz UI: `quiz-session.tsx`, `quiz-progress-bar.tsx`, `quiz-question-card.tsx`, `quiz-multiple-choice.tsx`, `quiz-typing-input.tsx`, `quiz-action-bar.tsx`, `quiz-summary.tsx`
+  - Reading UI: `reading-session.tsx`, `reading-word-stream.tsx`, `reading-typing-input.tsx`, `reading-summary.tsx`
+- `app/_lib/` — Pure, framework-agnostic quiz & reading engines, validation, setup helpers, and formatters (`kana-validation.ts`, `quiz-engine.ts`, `quiz-setup.ts`, `quiz-format.ts`, `reading-engine.ts`, `reading-setup.ts`, `reading-format.ts`).
+- `app/_store/` — Zustand session stores (`quiz-store.ts`, `reading-store.ts`).
+- `app/_hooks/` — Focused client side-effect hooks (`use-quiz-timer.ts`, `use-quiz-shortcuts.ts`, `use-quiz-auto-advance.ts`, `use-reading-timer.ts`).
+- `app/_data/` — Curated UI group JSONs (`hiragana-groups.json`, `katakana-groups.json`) and canonical normalized dataset (`kana.ts`).
+- `app/_types/` — Shared TypeScript types (`kana-group.ts`, `kana.ts`, `reading.ts`).
+- `tests/` — Vitest unit tests (`kana-data.test.ts`, `quiz-engine.test.ts`, `quiz-store.test.ts`, `reading-engine.test.ts`).
 - `data/` — Raw external datasets (currently untracked in git; not imported directly by `app/`).
 
-Keep new Stage 1 modules aligned with this root-level layout (e.g., `app/_types/`, `app/_data/`, `app/_lib/` or `lib/`, `app/_store/` or `store/`, `scripts/`) rather than introducing a separate `src/` directory.
+Keep UI components clean and thin; put pure logic in `app/_lib/`, session state in `app/_store/`, and side-effects in `app/_hooks/`.
 
-### 4. Known Issues & Technical Debt to Be Aware Of
+### 4. Known Issues & Notes to Be Aware Of
 
-1. **Unused component:** `app/_components/kana-group-selector.tsx` is unused; its functionality was moved into `app/_components/kana-quiz-setup.tsx`.
-2. **Hardcoded setup header badge:** `app/hiragana/page.tsx` and `app/katakana/page.tsx` both display `"46 Characters Available"`, whereas the group JSON files contain 106 characters each (46 basic gojūon + 60 voiced/combinations/archaic).
-3. **Romaji typo / formatting in `app/_data/*-groups.json`:** Under `D / Dakuon`, `ぢ`/`ヂ` currently has `"romaji": "ji/dzu"` (incorrect — `dzu` belongs to `づ`/`ヅ`, not `ぢ`/`ヂ`) and `づ`/`ヅ` uses `"zu/dzu"` rather than canonical `romaji` + `acceptedRomaji`.
-4. **Disconnected setup & quiz pages:** `KanaQuizSetup` holds selection/configuration in local `useState` and links directly to `/hiragana/quiz` or `/katakana/quiz`, which currently render hardcoded sample quiz state (`し`/`シ`, `12/13`, `01:45`, question `14 of 46`).
-5. **Unwired UI controls:** `QuizQuestionCard` renders a `"Listen [Space]"` button (`onListen` prop) with no audio handler wired; `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
+1. **Unused component:** `app/_components/kana-group-selector.tsx` is unused; its functionality lives in `app/_components/kana-quiz-setup.tsx` + `app/_lib/quiz-setup.ts`.
+2. **Audio deferred:** `QuizQuestionCard` only renders the `"Listen [Space]"` button when `onListen` is passed (hidden in Stage 1).
+3. **Commented-out nav links:** `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
+4. **Empty `/hirakata` route:** `app/hirakata/page.tsx` is intentionally empty until mixed-script mode is built, which triggers validator type errors in `.next/dev/types/validator.ts`.
 
 ### 5. Source Data & Sanitization Pipeline
 
@@ -164,7 +173,9 @@ export interface QuizConfig {
 - `pnpm build` — Run production build
 - `pnpm start` — Start production server
 - `pnpm lint` — Run ESLint
-- *(Planned)* Add `test` (Vitest) and kana validation (`tsx scripts/validate-kana.ts`) scripts to `package.json` when implementing those layers.
+- `pnpm test` — Run Vitest unit tests once
+- `pnpm test:watch` — Run Vitest in watch mode
+- *(Planned)* Add kana validation (`tsx scripts/validate-kana.ts`) script to `package.json` when implementing the raw `data/` pipeline.
 
 ### 8. Stage 1 Scope Guardrails
 
