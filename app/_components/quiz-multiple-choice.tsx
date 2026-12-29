@@ -22,7 +22,7 @@ export default function QuizMultipleChoice({
   onSelect,
 }: QuizMultipleChoiceProps) {
   return (
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
       {options.map((option) => {
         const isSelected = option.key === selectedKey;
         const isCorrectReveal = feedback?.correctChoiceKey === option.key;
@@ -59,21 +59,21 @@ export default function QuizMultipleChoice({
             disabled={disabled || Boolean(feedback)}
             aria-pressed={isSelected}
             onClick={onSelect ? () => onSelect(option.key) : undefined}
-            className={`flex min-h-[4.75rem] items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 disabled:cursor-default ${
+            className={`flex min-h-[4.25rem] items-center justify-between gap-2 rounded-xl border px-3 py-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 disabled:cursor-default sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:py-3.5 ${
               disabled || feedback ? "" : "cursor-pointer"
             } ${cardStyle}`}
           >
             <span
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold transition-colors ${badgeStyle}`}
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold transition-colors sm:h-7 sm:w-7 sm:text-xs ${badgeStyle}`}
             >
               {option.key}
             </span>
 
-            <span className="flex-1 text-center text-2xl font-bold tracking-tight text-stone-900">
+            <span className="flex-1 text-center text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
               {option.label}
             </span>
 
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center sm:h-7 sm:w-7">
               {feedback && isCorrectReveal ? (
                 <span
                   aria-label="Correct answer"
