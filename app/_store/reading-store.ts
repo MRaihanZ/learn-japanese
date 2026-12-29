@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { KANA_ITEMS } from "../_data/kana";
 import { convertTypingInput, filterKanaPool } from "../_lib/quiz-engine";
 import { generateReadingWords, gradeReadingWord } from "../_lib/reading-engine";
-import type { KanaItem, KanaScript } from "../_types/kana";
+import type { KanaItem, PracticeScript } from "../_types/kana";
 import type {
   ReadingConfig,
   ReadingPhase,
@@ -11,7 +11,7 @@ import type {
 } from "../_types/reading";
 
 export interface ReadingSessionState {
-  activeScript: KanaScript | null;
+  activeScript: PracticeScript | null;
   config: ReadingConfig | null;
   pool: KanaItem[];
   words: ReadingWord[];
@@ -26,7 +26,7 @@ export interface ReadingSessionState {
 }
 
 export interface ReadingSessionActions {
-  startSession: (script: KanaScript, config: ReadingConfig) => boolean;
+  startSession: (script: PracticeScript, config: ReadingConfig) => boolean;
   setInputValue: (rawValue: string) => void;
   submitCurrentWord: () => void;
   skipCurrentWord: () => void;
@@ -56,11 +56,7 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
   ...INITIAL_STATE,
 
   startSession: (script, config) => {
-    const pool = filterKanaPool(KANA_ITEMS, {
-      ...config,
-      mode: "classic",
-      inputStyle: "typing",
-    });
+    const pool = filterKanaPool(KANA_ITEMS, config);
 
     if (pool.length === 0) {
       return false;
@@ -86,14 +82,15 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
   },
 
   setInputValue: (rawValue) => {
-    const { phase, config, activeScript, startedAtMs } = get();
-    if (phase !== "playing" || !config || !activeScript) {
+    const { phase, config, words, currentIndex, startedAtMs } = get();
+    const currentWord = words[currentIndex];
+    if (phase !== "playing" || !config || !currentWord) {
       return;
     }
 
     const converted = convertTypingInput(
       rawValue,
-      activeScript,
+      currentWord.targetScript,
       config.direction,
     );
 
@@ -112,7 +109,6 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
     const {
       phase,
       config,
-      activeScript,
       words,
       currentIndex,
       inputValue,
@@ -122,7 +118,7 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
       startedAtMs,
     } = get();
 
-    if (phase !== "playing" || !config || !activeScript) {
+    if (phase !== "playing" || !config) {
       return;
     }
 
@@ -136,7 +132,7 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
     const { isCorrect, normalizedAnswer } = gradeReadingWord(
       currentWord,
       inputValue,
-      activeScript,
+      currentWord.targetScript,
       config.direction,
     );
 

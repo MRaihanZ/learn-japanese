@@ -1,4 +1,5 @@
 export type KanaScript = "hiragana" | "katakana";
+export type PracticeScript = KanaScript | "hirakata";
 
 export type KanaGroup =
   | "gojuuon"

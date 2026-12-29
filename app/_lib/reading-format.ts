@@ -1,12 +1,13 @@
-import type { KanaScript, QuizDirection } from "../_types/kana";
+import type { PracticeScript, QuizDirection } from "../_types/kana";
 
-const SCRIPT_LABELS: Record<KanaScript, string> = {
+const SCRIPT_LABELS: Record<PracticeScript, string> = {
   hiragana: "Hiragana",
   katakana: "Katakana",
+  hirakata: "Hiragana & Katakana",
 };
 
 export function buildReadingTitle(
-  script: KanaScript,
+  script: PracticeScript,
   wordCount: number,
   charsPerWord: number,
 ): string {

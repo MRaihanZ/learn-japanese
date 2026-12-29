@@ -91,12 +91,24 @@ export function generateReadingWord(
     throw new Error("Cannot generate reading words from an empty kana pool.");
   }
 
+  let activePool = pool;
+
+  // In romaji-to-kana with both scripts in pool, pick one script per word
+  // so wanakana can unambiguously convert the whole word into Hiragana or Katakana.
+  if (direction === "romaji-to-kana") {
+    const hiraganaPool = pool.filter((item) => item.script === "hiragana");
+    const katakanaPool = pool.filter((item) => item.script === "katakana");
+    if (hiraganaPool.length > 0 && katakanaPool.length > 0) {
+      activePool = rng() < 0.5 ? hiraganaPool : katakanaPool;
+    }
+  }
+
   const length = clampCharsPerWord(charsPerWord);
   const items: KanaItem[] = [];
 
   for (let pos = 0; pos < length; pos += 1) {
     const prev = pos > 0 ? items[pos - 1] : undefined;
-    let candidates = pool;
+    let candidates = activePool;
 
     // Avoid starting multi-character words with ん/ン when other characters exist
     if (pos === 0 && length > 1) {
@@ -140,6 +152,7 @@ export function generateReadingWord(
     romaji,
     prompt,
     expected,
+    targetScript: items[0].script,
   };
 }
 

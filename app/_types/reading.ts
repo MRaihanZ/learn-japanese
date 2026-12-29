@@ -1,4 +1,4 @@
-import type { KanaItem, QuizConfig } from "./kana";
+import type { KanaItem, KanaScript, QuizConfig } from "./kana";
 
 export type GameType = "quiz" | "reading";
 
@@ -24,6 +24,7 @@ export interface ReadingWord {
   romaji: string;
   prompt: string;
   expected: string;
+  targetScript: KanaScript;
 }
 
 export interface ReadingWordResult {

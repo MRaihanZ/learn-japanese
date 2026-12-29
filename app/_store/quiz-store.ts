@@ -12,7 +12,7 @@ import {
 import type {
   ChoiceKey,
   KanaItem,
-  KanaScript,
+  PracticeScript,
   QuizAnswerFeedback,
   QuizAnswerRecord,
   QuizConfig,
@@ -21,7 +21,7 @@ import type {
 } from "../_types/kana";
 
 export interface QuizSessionState {
-  activeScript: KanaScript | null;
+  activeScript: PracticeScript | null;
   config: QuizConfig | null;
   pool: KanaItem[];
   queue: KanaItem[];
@@ -38,7 +38,7 @@ export interface QuizSessionState {
 }
 
 export interface QuizSessionActions {
-  startSession: (script: KanaScript, config: QuizConfig) => boolean;
+  startSession: (script: PracticeScript, config: QuizConfig) => boolean;
   selectChoice: (key: ChoiceKey) => void;
   setTypingValue: (rawValue: string) => void;
   submitAnswer: () => void;
@@ -78,10 +78,10 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
       return false;
     }
 
-    const fallbackPool = getKanaItemsForScript(script);
     const queue = config.mode === "classic" ? buildClassicQueue(pool) : [];
     const firstItem =
       config.mode === "classic" ? queue[0] : pickNextInfinityItem(pool);
+    const fallbackPool = getKanaItemsForScript(firstItem.script);
     const firstQuestion = buildQuestion(firstItem, pool, fallbackPool, config);
 
     set({
@@ -108,11 +108,11 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   },
 
   setTypingValue: (rawValue) => {
-    const { phase, config, activeScript } = get();
+    const { phase, config, currentQuestion } = get();
     if (
       phase !== "playing" ||
       !config ||
-      !activeScript ||
+      !currentQuestion ||
       config.inputStyle !== "typing"
     ) {
       return;
@@ -120,7 +120,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
 
     const converted = convertTypingInput(
       rawValue,
-      activeScript,
+      currentQuestion.item.script,
       config.direction,
     );
     set({ typingValue: converted });
@@ -257,8 +257,6 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
       return;
     }
 
-    const fallbackPool = getKanaItemsForScript(activeScript);
-
     if (config.mode === "classic") {
       const nextIndex = currentIndex + 1;
       if (nextIndex >= queue.length) {
@@ -272,6 +270,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
       }
 
       const nextItem = queue[nextIndex];
+      const fallbackPool = getKanaItemsForScript(nextItem.script);
       const nextQuestion = buildQuestion(nextItem, pool, fallbackPool, config);
 
       set({
@@ -286,6 +285,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
     }
 
     const nextItem = pickNextInfinityItem(pool, currentQuestion?.item.id);
+    const fallbackPool = getKanaItemsForScript(nextItem.script);
     const nextQuestion = buildQuestion(nextItem, pool, fallbackPool, config);
 
     set({

@@ -165,3 +165,69 @@ export function buildQuizConfigFromSelection({
     inputStyle,
   };
 }
+
+export function resolveSelectedKanaIds(
+  script: KanaScript,
+  selectedLabels: readonly string[],
+): string[] {
+  const config = buildQuizConfigFromSelection({
+    script,
+    selectedLabels,
+    mode: "classic",
+    direction: "kana-to-romaji",
+    inputStyle: "multiple-choice",
+  });
+
+  const scriptItems = getKanaItemsForScript(script);
+  const groupSet = new Set(config.selectedGroups);
+  const rowSet = new Set(config.selectedRows);
+  const archaicSet = new Set(config.archaicIds);
+
+  return scriptItems
+    .filter((item) => {
+      if (item.isArchaic) {
+        return config.includeArchaic && archaicSet.has(item.id);
+      }
+      return groupSet.has(item.group) && rowSet.has(item.row);
+    })
+    .map((item) => item.id);
+}
+
+export interface BuildMixedQuizConfigInput {
+  hiraganaLabels: readonly string[];
+  katakanaLabels: readonly string[];
+  mode: QuizMode;
+  direction: QuizDirection;
+  inputStyle: InputStyle;
+}
+
+export function buildMixedQuizConfigFromSelection({
+  hiraganaLabels,
+  katakanaLabels,
+  mode,
+  direction,
+  inputStyle,
+}: BuildMixedQuizConfigInput): QuizConfig {
+  const hiraganaIds = resolveSelectedKanaIds("hiragana", hiraganaLabels);
+  const katakanaIds = resolveSelectedKanaIds("katakana", katakanaLabels);
+  const scripts: KanaScript[] = [];
+
+  if (hiraganaIds.length > 0) {
+    scripts.push("hiragana");
+  }
+  if (katakanaIds.length > 0) {
+    scripts.push("katakana");
+  }
+
+  return {
+    scripts,
+    selectedGroups: [],
+    selectedRows: [],
+    customIds: [...hiraganaIds, ...katakanaIds],
+    includeArchaic: false,
+    archaicIds: [],
+    mode,
+    direction,
+    inputStyle,
+  };
+}

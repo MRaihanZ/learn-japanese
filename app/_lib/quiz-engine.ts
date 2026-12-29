@@ -18,9 +18,19 @@ const CHOICE_KEYS: readonly ChoiceKey[] = ["A", "B", "C", "D"];
 const HIRAGANA_KANA_MAP = { dzu: "づ" };
 const KATAKANA_KANA_MAP = { dzu: "ヅ" };
 
+export type KanaPoolFilterConfig = Pick<
+  QuizConfig,
+  | "scripts"
+  | "selectedGroups"
+  | "selectedRows"
+  | "customIds"
+  | "includeArchaic"
+  | "archaicIds"
+>;
+
 export function filterKanaPool(
   items: readonly KanaItem[],
-  config: QuizConfig,
+  config: KanaPoolFilterConfig,
 ): KanaItem[] {
   const scriptSet = new Set(config.scripts);
   const groupSet = new Set(config.selectedGroups);

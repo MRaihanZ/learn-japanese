@@ -1,6 +1,7 @@
 import { GROUP_LABEL_META, getKanaItemsForScript } from "../_data/kana";
 import type { KanaGroup, KanaScript, QuizDirection } from "../_types/kana";
 import type { GameType, ReadingConfig } from "../_types/reading";
+import { resolveSelectedKanaIds } from "./quiz-setup";
 import { clampCharsPerWord, clampWordCount } from "./reading-engine";
 
 export const GAME_TYPE_OPTIONS: readonly { value: GameType; label: string }[] = [
@@ -56,6 +57,45 @@ export function buildReadingConfigFromSelection({
     customIds: [],
     includeArchaic,
     archaicIds,
+    direction,
+    wordCount: clampWordCount(wordCount),
+    charsPerWord: clampCharsPerWord(charsPerWord),
+  };
+}
+
+export interface BuildMixedReadingConfigInput {
+  hiraganaLabels: readonly string[];
+  katakanaLabels: readonly string[];
+  direction: QuizDirection;
+  wordCount: number;
+  charsPerWord: number;
+}
+
+export function buildMixedReadingConfigFromSelection({
+  hiraganaLabels,
+  katakanaLabels,
+  direction,
+  wordCount,
+  charsPerWord,
+}: BuildMixedReadingConfigInput): ReadingConfig {
+  const hiraganaIds = resolveSelectedKanaIds("hiragana", hiraganaLabels);
+  const katakanaIds = resolveSelectedKanaIds("katakana", katakanaLabels);
+  const scripts: KanaScript[] = [];
+
+  if (hiraganaIds.length > 0) {
+    scripts.push("hiragana");
+  }
+  if (katakanaIds.length > 0) {
+    scripts.push("katakana");
+  }
+
+  return {
+    scripts,
+    selectedGroups: [],
+    selectedRows: [],
+    customIds: [...hiraganaIds, ...katakanaIds],
+    includeArchaic: false,
+    archaicIds: [],
     direction,
     wordCount: clampWordCount(wordCount),
     charsPerWord: clampCharsPerWord(charsPerWord),

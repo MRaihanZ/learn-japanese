@@ -3,11 +3,18 @@ import type {
   KanaGroup,
   KanaItem,
   KanaScript,
+  PracticeScript,
   QuizDirection,
   QuizMode,
 } from "../_types/kana";
 
-const SCRIPT_LABELS: Record<KanaScript, string> = {
+const SCRIPT_LABELS: Record<PracticeScript, string> = {
+  hiragana: "Hiragana",
+  katakana: "Katakana",
+  hirakata: "Hiragana & Katakana",
+};
+
+const KANA_SCRIPT_LABELS: Record<KanaScript, string> = {
   hiragana: "Hiragana",
   katakana: "Katakana",
 };
@@ -21,6 +28,10 @@ const GROUP_DISPLAY_NAMES: Record<KanaGroup, string> = {
   extended: "Extended",
   sutegana: "Sutegana",
 };
+
+export function getPracticeScriptLabel(script: PracticeScript): string {
+  return SCRIPT_LABELS[script];
+}
 
 export function formatElapsedTime(totalSeconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(totalSeconds));
@@ -39,7 +50,7 @@ export function formatElapsedTime(totalSeconds: number): string {
 }
 
 export function buildQuizTitle(
-  script: KanaScript,
+  script: PracticeScript,
   mode: QuizMode,
   poolSize: number,
 ): string {
@@ -52,11 +63,11 @@ export function buildQuizTitle(
 }
 
 export function getQuestionPrompt(
-  script: KanaScript,
+  itemScript: KanaScript,
   direction: QuizDirection,
   inputStyle: InputStyle,
 ): string {
-  const scriptLabel = SCRIPT_LABELS[script];
+  const scriptLabel = KANA_SCRIPT_LABELS[itemScript];
 
   if (direction === "kana-to-romaji") {
     return inputStyle === "typing"
@@ -67,6 +78,25 @@ export function getQuestionPrompt(
   return inputStyle === "typing"
     ? `Type the ${scriptLabel} for this rōmaji`
     : `Which ${scriptLabel} matches this rōmaji?`;
+}
+
+export function getQuestionCardNote(
+  item: KanaItem,
+  practiceScript: PracticeScript,
+  direction: QuizDirection,
+): string | undefined {
+  if (direction !== "romaji-to-kana") {
+    return undefined;
+  }
+
+  if (practiceScript === "hirakata") {
+    const scriptLabel = KANA_SCRIPT_LABELS[item.script];
+    return item.displayNote
+      ? `${scriptLabel} • ${item.displayNote}`
+      : scriptLabel;
+  }
+
+  return item.displayNote;
 }
 
 export function getGroupSubtitle(
