@@ -1,0 +1,30 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+coverage
+
+# Git & local metadata
+.git
+.gitignore
+.DS_Store
+*.pem
+*.log
+*.tsbuildinfo
+
+# Local env files
+.env*
+
+# Raw external datasets & tests (not needed for production image)
+data
+tests
+vitest.config.mts
+
+# Docker & documentation
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md
+AGENTS.md
+CREDITS.md
