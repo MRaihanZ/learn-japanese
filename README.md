@@ -13,7 +13,7 @@ A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicin
   - Quick filter controls (`Select All`, `Deselect All`, `Basic (Gojūon)`, `Voiced (Dakuon)`, `Yōon (Combinations)`, `Archaic`).
   - **Game Type Switcher:**
     - **Quiz Mode:** Choose `Classic` / `Infinity`, `Kana → Rōmaji` / `Rōmaji → Kana`, and `Multiple Choice` / `Typing Input`.
-    - **Reading Mode:** Choose **Total Words** (`1–100`, default `20`, with `10 / 20 / 30 / 50` quick presets), **Characters per Word** (`1–12`, default `4`), and **Direction** (`Kana → Rōmaji` / `Rōmaji → Kana`).
+    - **Reading Mode:** Choose **Total Words** (`1–100`, default `20`, with `10 / 20 / 30 / 50` quick presets), **Characters per Word** (`Random (2–5)` or `Custom` `1–12`, default `4`), and **Direction** (`Kana → Rōmaji` / `Rōmaji → Kana`).
   - Live selection summary with selected character count (plus per-script breakdown in mixed mode) and session details.
 - **Playable Quiz Flow (`/hiragana/quiz`, `/katakana/quiz`, `/hirakata/quiz`):**
   - Session-only Zustand store (`app/_store/quiz-store.ts`) wired from setup to live quiz play (direct visits or refreshes without an active session redirect cleanly back to setup).
