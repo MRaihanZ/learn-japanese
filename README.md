@@ -23,10 +23,10 @@ A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicin
   - Continuous Monkeytype-style word stream generated dynamically from the user's selected character groups (`app/_lib/reading-engine.ts`, `app/_store/reading-store.ts`).
   - Single typing input with live typo prefix feedback, `wanakana` conversion in `Rōmaji → Kana`, multi-character Hepburn/Kunrei alias grading in `Kana → Rōmaji`, `[Space]` / `[Enter]` immediate word progression, live WPM, CPM, streak, and accuracy tracking, plus a post-drill summary with missed/skipped word review.
 - **Automated Tests:** Vitest unit tests covering dataset validation, quiz engine, reading engine, setup helpers, and Zustand store transitions (`pnpm test`).
+- **Docker Containerization:** Multi-stage standalone `Dockerfile` (Node 22 Alpine, port `3000`), `.dockerignore`, and `docker-compose.yml`.
 
 ### Remaining for Stage 1
 - Build-time raw data sanitization/validation script (`scripts/validate-kana.ts`) for `data/*.sql` and `data/kana.json`.
-- Multi-stage standalone `Dockerfile` (`output: 'standalone'`).
 
 ## Tech Stack
 
@@ -139,11 +139,24 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Scripts
 
 - `pnpm dev` — Start the Next.js development server
-- `pnpm build` — Build for production
+- `pnpm build` — Build for production (standalone output)
 - `pnpm start` — Start the production server
 - `pnpm lint` — Run ESLint
 - `pnpm test` — Run Vitest unit tests
 - `pnpm test:watch` — Run Vitest in watch mode
+
+### Running with Docker
+
+```bash
+# Build and run with Docker Compose (exposes port 3000)
+docker compose up --build
+
+# Or build and run directly with Docker
+docker build -t learn-japanese .
+docker run -p 3000:3000 learn-japanese
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Source Data & Planned Sanitization Pipeline
 

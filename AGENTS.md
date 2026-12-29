@@ -59,23 +59,24 @@ The core **Stage 1** Hiragana & Katakana quiz experience is implemented and play
   - Session-only Zustand stores (`app/_store/quiz-store.ts`, `app/_store/reading-store.ts`, no `localStorage`) and dedicated side-effect hooks (`app/_hooks/use-quiz-timer.ts`, `use-quiz-shortcuts.ts`, `use-quiz-auto-advance.ts`, `use-reading-timer.ts`).
   - Interactive Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`), live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`) via `QuizSession`, and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, configurable chars/word `1–12`, Kana↔Rōmaji direction, live prefix validation, `[Space]`/`[Enter]` word advance, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
   - Vitest configuration (`vitest.config.mts`, `pnpm test`, `pnpm test:watch`) with unit tests in `tests/`.
+  - Multi-stage standalone Docker setup (`Dockerfile`, `.dockerignore`, `docker-compose.yml`, `output: "standalone"` in `next.config.ts`) exposing port `3000`.
+  - Minimal `"Coming Soon"` placeholder page in `app/hirakata/page.tsx` so `next build`, `tsc`, and `docker build` succeed cleanly until mixed-script practice is built.
 - **Not Yet Implemented (Remaining Stage 1 Work):**
   - Build-time raw data sanitizer/validator (`scripts/validate-kana.ts`) for `data/hiragana.sql`, `data/katakana.sql`, and `data/kana.json` (deferred for now while using the curated 106-character-per-script dataset).
-  - Multi-stage standalone `Dockerfile` and `output: "standalone"` in `next.config.ts`.
 - **Leave Untouched For Now:**
-  - `app/hirakata/page.tsx` is an empty placeholder route for combined Hiragana & Katakana practice. **Leave `app/hirakata/` alone unless explicitly asked to work on it.** (Note that an empty `page.tsx` causes `.next/dev/types/validator.ts` type errors and fails `next build` until implemented.)
+  - `app/hirakata/page.tsx` is a minimal `"Coming Soon"` placeholder route for combined Hiragana & Katakana practice. **Leave `app/hirakata/` alone unless explicitly asked to implement mixed-script mode.**
 
 ### 2. Tech Stack & Configuration
 
 - **Framework:** Next.js `16.5.3` (App Router) + React `19.3.1` + TypeScript `^5` (`strict: true`).
 - **Styling:** Tailwind CSS `4.3.3` via `@tailwindcss/turbopack` (`4.3.3`) configured in `next.config.ts` and loaded via `@import "tailwindcss";` in `app/globals.css`.
-- **Next.js Config (`next.config.ts`):** Enables `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and `@tailwindcss/turbopack`. `app/layout.tsx` uses Next.js 16's `LayoutProps<"/">`. Always check `node_modules/next/dist/docs/` before modifying Next.js config, routing, or caching/Suspense boundaries.
+- **Next.js Config (`next.config.ts`):** Enables `output: "standalone"`, `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and `@tailwindcss/turbopack`. `app/layout.tsx` uses Next.js 16's `LayoutProps<"/">`. Always check `node_modules/next/dist/docs/` before modifying Next.js config, routing, or caching/Suspense boundaries.
 - **Package Manager:** `pnpm` (`pnpm@12.18.0`); `pnpm-workspace.yaml` allows `esbuild` build scripts (`sharp` and `unrs-resolver` disabled).
-- **State Management:** `zustand` (`^5.1.1`) in `app/_store/quiz-store.ts` — session state only; **no** `localStorage` score/history persistence in Stage 1.
+- **State Management:** `zustand` (`^5.1.1`) in `app/_store/quiz-store.ts` & `app/_store/reading-store.ts` — session state only; **no** `localStorage` score/history persistence in Stage 1.
 - **Typing Input:** `wanakana` (`^5.3.1`) for real-time rōmaji-to-kana conversion (`IMEMode`, `useObsoleteKana`, custom `dzu` mapping) and answer normalization.
 - **Testing & Scripts:** `vitest` (`^5.1.2`, configured in `vitest.config.mts`) and `tsx` (`^4.23.16`).
 - **Linting:** ESLint `^10` flat config (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`.
-- **Containerization (Planned):** Multi-stage `Dockerfile` (Node.js Alpine + `output: 'standalone'`), structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in without rewriting the quiz engine.
+- **Containerization:** Multi-stage `Dockerfile` (Node 22 Alpine + `output: "standalone"`, port `3000`), `.dockerignore`, and `docker-compose.yml` (`3000:3000`), structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in cleanly.
 
 ### 3. Directory Structure & Conventions
 
@@ -106,7 +107,7 @@ Keep UI components clean and thin; put pure logic in `app/_lib/`, session state 
 1. **Unused component:** `app/_components/kana-group-selector.tsx` is unused; its functionality lives in `app/_components/kana-quiz-setup.tsx` + `app/_lib/quiz-setup.ts`.
 2. **Audio deferred:** `QuizQuestionCard` only renders the `"Listen [Space]"` button when `onListen` is passed (hidden in Stage 1).
 3. **Commented-out nav links:** `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
-4. **Empty `/hirakata` route:** `app/hirakata/page.tsx` is intentionally empty until mixed-script mode is built, which triggers validator type errors in `.next/dev/types/validator.ts`.
+4. **Placeholder `/hirakata` route:** `app/hirakata/page.tsx` renders a minimal `"Coming Soon"` page until mixed-script mode is built.
 
 ### 5. Source Data & Sanitization Pipeline
 
