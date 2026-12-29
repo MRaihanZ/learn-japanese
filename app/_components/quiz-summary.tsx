@@ -1,12 +1,13 @@
+import { getPracticeScriptLabel } from "../_lib/quiz-format";
 import type {
-  KanaScript,
+  PracticeScript,
   QuizAnswerRecord,
   QuizMode,
   QuizStats,
 } from "../_types/kana";
 
 export interface QuizSummaryProps {
-  script: KanaScript;
+  script: PracticeScript;
   mode: QuizMode;
   stats: QuizStats;
   bestStreak: number;
@@ -26,7 +27,7 @@ export default function QuizSummary({
   onRestart,
   onBackToSetup,
 }: QuizSummaryProps) {
-  const scriptLabel = script === "hiragana" ? "Hiragana" : "Katakana";
+  const scriptLabel = getPracticeScriptLabel(script);
   const modeLabel = mode === "classic" ? "Classic Mode" : "Infinity Mode";
   const missedRecords = history.filter((record) => !record.isCorrect);
 

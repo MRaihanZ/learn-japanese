@@ -1,8 +1,9 @@
-import type { KanaScript } from "../_types/kana";
+import { getPracticeScriptLabel } from "../_lib/quiz-format";
+import type { PracticeScript } from "../_types/kana";
 import type { ReadingStats, ReadingWordResult } from "../_types/reading";
 
 export interface ReadingSummaryProps {
-  script: KanaScript;
+  script: PracticeScript;
   charsPerWord: number;
   stats: ReadingStats;
   bestStreak: number;
@@ -22,7 +23,7 @@ export default function ReadingSummary({
   onRestart,
   onBackToSetup,
 }: ReadingSummaryProps) {
-  const scriptLabel = script === "hiragana" ? "Hiragana" : "Katakana";
+  const scriptLabel = getPracticeScriptLabel(script);
   const missedResults = results.filter((result) => !result.isCorrect);
 
   return (

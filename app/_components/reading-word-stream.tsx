@@ -10,6 +10,7 @@ export interface ReadingWordStreamProps {
   currentIndex: number;
   direction: QuizDirection;
   isInputPrefixValid: boolean;
+  showScriptBadge?: boolean;
   onFocusInput?: () => void;
 }
 
@@ -19,6 +20,7 @@ export default function ReadingWordStream({
   currentIndex,
   direction,
   isInputPrefixValid,
+  showScriptBadge = false,
   onFocusInput,
 }: ReadingWordStreamProps) {
   const activeWordRef = useRef<HTMLSpanElement>(null);
@@ -80,9 +82,21 @@ export default function ReadingWordStream({
                 key={word.id}
                 ref={isActive ? activeWordRef : undefined}
                 title={title}
-                className={`select-none rounded-lg px-2 py-0.5 transition-colors ${wordClasses}`}
+                className={`inline-flex select-none items-center gap-1.5 rounded-lg px-2 py-0.5 transition-colors ${wordClasses}`}
               >
-                {word.prompt}
+                {showScriptBadge && (
+                  <span
+                    aria-label={word.targetScript}
+                    className={`rounded px-1 py-0.5 text-[10px] font-semibold leading-none ${
+                      isActive
+                        ? "bg-[#2b4c7e]/15 text-[#2b4c7e]"
+                        : "bg-stone-200/70 text-stone-500"
+                    }`}
+                  >
+                    {word.targetScript === "hiragana" ? "あ" : "ア"}
+                  </span>
+                )}
+                <span>{word.prompt}</span>
               </span>
             );
           })}

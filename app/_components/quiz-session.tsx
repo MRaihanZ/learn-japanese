@@ -11,11 +11,12 @@ import {
   buildQuizTitle,
   formatElapsedTime,
   getGroupSubtitle,
+  getQuestionCardNote,
   getQuestionPrompt,
   getShortcutHint,
 } from "../_lib/quiz-format";
 import { useQuizStore } from "../_store/quiz-store";
-import type { KanaScript } from "../_types/kana";
+import type { PracticeScript } from "../_types/kana";
 import Navbar from "./navbar";
 import QuizActionBar from "./quiz-action-bar";
 import QuizMultipleChoice from "./quiz-multiple-choice";
@@ -25,7 +26,7 @@ import QuizSummary from "./quiz-summary";
 import QuizTypingInput from "./quiz-typing-input";
 
 export interface QuizSessionProps {
-  script: KanaScript;
+  script: PracticeScript;
 }
 
 export default function QuizSession({ script }: QuizSessionProps) {
@@ -83,10 +84,6 @@ export default function QuizSession({ script }: QuizSessionProps) {
   });
 
   const stats = useMemo(() => computeQuizStats(history), [history]);
-  const allScriptItems = useMemo(
-    () => getKanaItemsForScript(script),
-    [script],
-  );
 
   if (!hasValidSession || !config) {
     return null;
@@ -130,23 +127,27 @@ export default function QuizSession({ script }: QuizSessionProps) {
     return null;
   }
 
+  const currentItemScript = currentQuestion.item.script;
+  const allItemScriptItems = getKanaItemsForScript(currentItemScript);
   const isRomajiDisplay = config.direction === "romaji-to-kana";
   const displayedPrompt = getQuestionPrompt(
-    script,
+    currentItemScript,
     config.direction,
     config.inputStyle,
   );
   const displayedCharacter = isRomajiDisplay
     ? currentQuestion.item.romaji
     : currentQuestion.item.kana;
-  const displayedNote = isRomajiDisplay
-    ? currentQuestion.item.displayNote
-    : undefined;
+  const displayedNote = getQuestionCardNote(
+    currentQuestion.item,
+    script,
+    config.direction,
+  );
   const groupSubtitle = getGroupSubtitle(
     currentQuestion.item,
     config.direction,
     config.inputStyle,
-    allScriptItems,
+    allItemScriptItems,
   );
   const shortcutHint = getShortcutHint(config.inputStyle, config.direction);
   const questionKey = `${currentIndex}-${currentQuestion.item.id}`;
@@ -193,7 +194,7 @@ export default function QuizSession({ script }: QuizSessionProps) {
           ) : (
             <QuizTypingInput
               value={typingValue}
-              script={script}
+              script={currentItemScript}
               direction={config.direction}
               questionKey={questionKey}
               feedback={lastFeedback}

@@ -13,7 +13,7 @@ import {
   getReadingShortcutHint,
 } from "../_lib/reading-format";
 import { useReadingStore } from "../_store/reading-store";
-import type { KanaScript } from "../_types/kana";
+import type { PracticeScript } from "../_types/kana";
 import Navbar from "./navbar";
 import QuizProgressBar from "./quiz-progress-bar";
 import ReadingSummary from "./reading-summary";
@@ -21,7 +21,7 @@ import ReadingTypingInput from "./reading-typing-input";
 import ReadingWordStream from "./reading-word-stream";
 
 export interface ReadingSessionProps {
-  script: KanaScript;
+  script: PracticeScript;
 }
 
 export default function ReadingSession({ script }: ReadingSessionProps) {
@@ -114,10 +114,12 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
     return null;
   }
 
+  const isMixedRomajiToKana =
+    script === "hirakata" && config.direction === "romaji-to-kana";
   const isPrefixValid = isReadingInputPrefixValid(
     activeWord,
     inputValue,
-    script,
+    activeWord.targetScript,
     config.direction,
   );
   const shortcutHint = getReadingShortcutHint(config.direction);
@@ -141,13 +143,23 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
 
       <section className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-stone-600 sm:text-sm">
-          <span>
-            {config.direction === "kana-to-romaji"
-              ? "Kana → Rōmaji"
-              : "Rōmaji → Kana"}{" "}
-            • {config.charsPerWord}{" "}
-            {config.charsPerWord === 1 ? "char" : "chars"}/word
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              {config.direction === "kana-to-romaji"
+                ? "Kana → Rōmaji"
+                : "Rōmaji → Kana"}{" "}
+              • {config.charsPerWord}{" "}
+              {config.charsPerWord === 1 ? "char" : "chars"}/word
+            </span>
+            {isMixedRomajiToKana && (
+              <span className="inline-flex items-center rounded-full bg-[#2b4c7e]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2b4c7e]">
+                Target:{" "}
+                {activeWord.targetScript === "hiragana"
+                  ? "Hiragana (あ)"
+                  : "Katakana (ア)"}
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-3 tabular-nums">
             <span>
               WPM:{" "}
@@ -171,6 +183,7 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
             currentIndex={currentIndex}
             direction={config.direction}
             isInputPrefixValid={isPrefixValid}
+            showScriptBadge={isMixedRomajiToKana}
             onFocusInput={() => inputRef.current?.focus()}
           />
         </div>
@@ -179,7 +192,7 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
           <ReadingTypingInput
             inputRef={inputRef}
             value={inputValue}
-            script={script}
+            script={activeWord.targetScript}
             direction={config.direction}
             isPrefixValid={isPrefixValid}
             activePrompt={activeWord.prompt}

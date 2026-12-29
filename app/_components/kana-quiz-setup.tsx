@@ -1,15 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { getPracticeScriptLabel } from "../_lib/quiz-format";
 import {
   CATEGORY_FILTERS,
-  DIRECTION_OPTIONS,
-  INPUT_STYLE_OPTIONS,
-  MODE_OPTIONS,
+  buildMixedQuizConfigFromSelection,
   buildQuizConfigFromSelection,
   countSelectedCharacters,
+  countTotalCharacters,
   getDefaultSelectedLabels,
   isCategorySelected,
   toggleCategoryLabels,
@@ -18,16 +17,11 @@ import {
 import {
   DEFAULT_CHARS_PER_WORD,
   DEFAULT_WORD_COUNT,
-  MAX_CHARS_PER_WORD,
-  MAX_WORD_COUNT,
-  MIN_CHARS_PER_WORD,
-  MIN_WORD_COUNT,
   clampCharsPerWord,
   clampWordCount,
 } from "../_lib/reading-engine";
 import {
-  GAME_TYPE_OPTIONS,
-  WORD_COUNT_PRESETS,
+  buildMixedReadingConfigFromSelection,
   buildReadingConfigFromSelection,
 } from "../_lib/reading-setup";
 import { useQuizStore } from "../_store/quiz-store";
@@ -35,6 +29,7 @@ import { useReadingStore } from "../_store/reading-store";
 import type {
   InputStyle,
   KanaScript,
+  PracticeScript,
   QuizDirection,
   QuizMode,
 } from "../_types/kana";
@@ -42,13 +37,16 @@ import type { KanaGroupCardData } from "../_types/kana-group";
 import type { GameType } from "../_types/reading";
 import GroupFilterButton from "./group-filter-button";
 import GroupSelectionCard from "./group-selection-card";
+import SetupConfigSidebar from "./setup-config-sidebar";
 
 const STANDARD_CARD_CLASS =
   "w-full sm:w-[calc(50%-0.4375rem)] xl:w-[calc(33.333%-0.5834rem)]";
 
 export interface KanaQuizSetupProps {
-  script: KanaScript;
-  groups: KanaGroupCardData[];
+  script: PracticeScript;
+  groups?: KanaGroupCardData[];
+  hiraganaGroups?: KanaGroupCardData[];
+  katakanaGroups?: KanaGroupCardData[];
   startLabel: string;
   startHref: string;
   readingStartLabel?: string;
@@ -57,7 +55,9 @@ export interface KanaQuizSetupProps {
 
 export default function KanaQuizSetup({
   script,
-  groups,
+  groups = [],
+  hiraganaGroups = [],
+  katakanaGroups = [],
   startLabel,
   startHref,
   readingStartLabel,
@@ -67,10 +67,20 @@ export default function KanaQuizSetup({
   const startQuizSession = useQuizStore((state) => state.startSession);
   const startReadingSession = useReadingStore((state) => state.startSession);
 
+  const isMixed = script === "hirakata";
+  const [activeTab, setActiveTab] = useState<KanaScript>("hiragana");
   const [gameType, setGameType] = useState<GameType>("quiz");
-  const [selectedLabels, setSelectedLabels] = useState<string[]>(() =>
+
+  const [singleLabels, setSingleLabels] = useState<string[]>(() =>
     getDefaultSelectedLabels(groups),
   );
+  const [hiraganaLabels, setHiraganaLabels] = useState<string[]>(() =>
+    getDefaultSelectedLabels(hiraganaGroups),
+  );
+  const [katakanaLabels, setKatakanaLabels] = useState<string[]>(() =>
+    getDefaultSelectedLabels(katakanaGroups),
+  );
+
   const [mode, setMode] = useState<QuizMode>("classic");
   const [direction, setDirection] = useState<QuizDirection>("kana-to-romaji");
   const [inputStyle, setInputStyle] = useState<InputStyle>("multiple-choice");
@@ -81,25 +91,52 @@ export default function KanaQuizSetup({
     String(DEFAULT_CHARS_PER_WORD),
   );
 
-  const scriptLabel = script === "hiragana" ? "Hiragana" : "Katakana";
+  const scriptLabel = getPracticeScriptLabel(script);
   const resolvedReadingHref = readingHref ?? `/${script}/reading`;
   const resolvedReadingStartLabel =
     readingStartLabel ?? `Start ${scriptLabel} Reading →`;
 
-  const allSelected =
-    groups.length > 0 && selectedLabels.length === groups.length;
-  const selectedCount = countSelectedCharacters(groups, selectedLabels);
+  const visibleGroups = isMixed
+    ? activeTab === "hiragana"
+      ? hiraganaGroups
+      : katakanaGroups
+    : groups;
+  const visibleSelectedLabels = isMixed
+    ? activeTab === "hiragana"
+      ? hiraganaLabels
+      : katakanaLabels
+    : singleLabels;
+
+  function setVisibleLabels(updater: (prev: string[]) => string[]) {
+    if (!isMixed) {
+      setSingleLabels(updater);
+    } else if (activeTab === "hiragana") {
+      setHiraganaLabels(updater);
+    } else {
+      setKatakanaLabels(updater);
+    }
+  }
+
+  const allVisibleSelected =
+    visibleGroups.length > 0 &&
+    visibleSelectedLabels.length === visibleGroups.length;
+
+  const hiraganaSelectedCount = isMixed
+    ? countSelectedCharacters(hiraganaGroups, hiraganaLabels)
+    : 0;
+  const katakanaSelectedCount = isMixed
+    ? countSelectedCharacters(katakanaGroups, katakanaLabels)
+    : 0;
+  const selectedCount = isMixed
+    ? hiraganaSelectedCount + katakanaSelectedCount
+    : countSelectedCharacters(groups, singleLabels);
+
+  const selectionBreakdown = isMixed
+    ? `${hiraganaSelectedCount} Hiragana · ${katakanaSelectedCount} Katakana`
+    : undefined;
 
   const parsedWordCount = clampWordCount(Number(wordCountInput));
   const parsedCharsPerWord = clampCharsPerWord(Number(charsPerWordInput));
-
-  const modeSummaryLabel = mode === "classic" ? "Classic" : "Infinity";
-  const inputSummaryLabel =
-    inputStyle === "multiple-choice" ? "Multiple Choice" : "Typing Input";
-  const directionSummaryLabel =
-    direction === "kana-to-romaji" ? "Kana → Rōmaji" : "Rōmaji → Kana";
-  const estimatedQuestions =
-    mode === "infinity" ? "∞" : String(selectedCount);
 
   function handleWordCountBlur() {
     setWordCountInput(String(clampWordCount(Number(wordCountInput))));
@@ -115,13 +152,21 @@ export default function KanaQuizSetup({
     }
 
     if (gameType === "reading") {
-      const readingConfig = buildReadingConfigFromSelection({
-        script,
-        selectedLabels,
-        direction,
-        wordCount: parsedWordCount,
-        charsPerWord: parsedCharsPerWord,
-      });
+      const readingConfig = isMixed
+        ? buildMixedReadingConfigFromSelection({
+            hiraganaLabels,
+            katakanaLabels,
+            direction,
+            wordCount: parsedWordCount,
+            charsPerWord: parsedCharsPerWord,
+          })
+        : buildReadingConfigFromSelection({
+            script,
+            selectedLabels: singleLabels,
+            direction,
+            wordCount: parsedWordCount,
+            charsPerWord: parsedCharsPerWord,
+          });
 
       if (startReadingSession(script, readingConfig)) {
         router.push(resolvedReadingHref);
@@ -129,36 +174,86 @@ export default function KanaQuizSetup({
       return;
     }
 
-    const quizConfig = buildQuizConfigFromSelection({
-      script,
-      selectedLabels,
-      mode,
-      direction,
-      inputStyle,
-    });
+    const quizConfig = isMixed
+      ? buildMixedQuizConfigFromSelection({
+          hiraganaLabels,
+          katakanaLabels,
+          mode,
+          direction,
+          inputStyle,
+        })
+      : buildQuizConfigFromSelection({
+          script,
+          selectedLabels: singleLabels,
+          mode,
+          direction,
+          inputStyle,
+        });
 
     if (startQuizSession(script, quizConfig)) {
       router.push(startHref);
     }
   }
 
+  const hiraganaTotal = isMixed ? countTotalCharacters(hiraganaGroups) : 0;
+  const katakanaTotal = isMixed ? countTotalCharacters(katakanaGroups) : 0;
+
   return (
     <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
       <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6 lg:col-span-2">
-        <h2 className="text-lg font-semibold tracking-tight text-stone-900">
-          Select Character Groups
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold tracking-tight text-stone-900">
+            Select Character Groups
+          </h2>
+
+          {isMixed && (
+            <div
+              role="tablist"
+              aria-label="Script selection"
+              className="flex rounded-full border border-stone-200 bg-stone-50 p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "hiragana"}
+                onClick={() => setActiveTab("hiragana")}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  activeTab === "hiragana"
+                    ? "bg-[#2b4c7e] text-white shadow-2xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Hiragana ({hiraganaSelectedCount}/{hiraganaTotal})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "katakana"}
+                onClick={() => setActiveTab("katakana")}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  activeTab === "katakana"
+                    ? "bg-[#2b4c7e] text-white shadow-2xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Katakana ({katakanaSelectedCount}/{katakanaTotal})
+              </button>
+            </div>
+          )}
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <GroupFilterButton
-            active={allSelected}
-            onClick={() => setSelectedLabels(groups.map((g) => g.label))}
+            active={allVisibleSelected}
+            onClick={() =>
+              setVisibleLabels(() => visibleGroups.map((g) => g.label))
+            }
           >
             Select All
           </GroupFilterButton>
           <GroupFilterButton
-            active={selectedLabels.length === 0}
-            onClick={() => setSelectedLabels([])}
+            active={visibleSelectedLabels.length === 0}
+            onClick={() => setVisibleLabels(() => [])}
           >
             Deselect All
           </GroupFilterButton>
@@ -166,13 +261,13 @@ export default function KanaQuizSetup({
             <GroupFilterButton
               key={filter.label}
               active={isCategorySelected(
-                selectedLabels,
-                groups,
+                visibleSelectedLabels,
+                visibleGroups,
                 filter.categories,
               )}
               onClick={() =>
-                setSelectedLabels((prev) =>
-                  toggleCategoryLabels(prev, groups, filter.categories),
+                setVisibleLabels((prev) =>
+                  toggleCategoryLabels(prev, visibleGroups, filter.categories),
                 )
               }
             >
@@ -182,279 +277,43 @@ export default function KanaQuizSetup({
         </div>
 
         <div className="mt-5 flex flex-wrap gap-3.5">
-          {groups.map((group) => (
+          {visibleGroups.map((group) => (
             <GroupSelectionCard
-              key={group.label}
+              key={`${isMixed ? activeTab : script}-${group.label}`}
               {...group}
-              selected={selectedLabels.includes(group.label)}
+              selected={visibleSelectedLabels.includes(group.label)}
               className={STANDARD_CARD_CLASS}
               onToggle={() =>
-                setSelectedLabels((prev) => toggleLabel(prev, group.label))
+                setVisibleLabels((prev) => toggleLabel(prev, group.label))
               }
             />
           ))}
         </div>
       </div>
 
-      <aside className="flex flex-col gap-6 lg:col-span-1">
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-stone-900">
-            {gameType === "quiz"
-              ? "Quiz Configuration"
-              : "Reading Configuration"}
-          </h2>
-
-          <div className="mt-5 flex flex-col gap-5">
-            <div>
-              <p className="text-xs font-medium text-stone-700">Game Type</p>
-              <div className="mt-2 flex rounded-full border border-stone-200 bg-stone-50 p-1">
-                {GAME_TYPE_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={gameType === option.value}
-                    onClick={() => setGameType(option.value)}
-                    className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                      gameType === option.value
-                        ? "bg-[#2b4c7e] text-white shadow-2xs"
-                        : "text-stone-600 hover:text-stone-900"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {gameType === "quiz" ? (
-              <>
-                <div>
-                  <p className="text-xs font-medium text-stone-700">
-                    Quiz Mode
-                  </p>
-                  <div className="mt-2 flex rounded-full border border-stone-200 bg-stone-50 p-1">
-                    {MODE_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={mode === option.value}
-                        onClick={() => setMode(option.value)}
-                        className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                          mode === option.value
-                            ? "bg-[#2b4c7e] text-white shadow-2xs"
-                            : "text-stone-600 hover:text-stone-900"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs font-medium text-stone-700">
-                    Quiz Direction
-                  </p>
-                  <div className="mt-2 flex rounded-full border border-stone-200 bg-stone-50 p-1">
-                    {DIRECTION_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={direction === option.value}
-                        onClick={() => setDirection(option.value)}
-                        className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                          direction === option.value
-                            ? "bg-[#2b4c7e] text-white shadow-2xs"
-                            : "text-stone-600 hover:text-stone-900"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs font-medium text-stone-700">
-                    Input Style
-                  </p>
-                  <div className="mt-2 flex rounded-full border border-stone-200 bg-stone-50 p-1">
-                    {INPUT_STYLE_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={inputStyle === option.value}
-                        onClick={() => setInputStyle(option.value)}
-                        className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                          inputStyle === option.value
-                            ? "bg-[#2b4c7e] text-white shadow-2xs"
-                            : "text-stone-600 hover:text-stone-900"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="reading-word-count"
-                      className="text-xs font-medium text-stone-700"
-                    >
-                      Total Words
-                    </label>
-                    <span className="text-[11px] text-stone-400">
-                      {MIN_WORD_COUNT}–{MAX_WORD_COUNT}
-                    </span>
-                  </div>
-                  <input
-                    id="reading-word-count"
-                    type="number"
-                    min={MIN_WORD_COUNT}
-                    max={MAX_WORD_COUNT}
-                    value={wordCountInput}
-                    onChange={(event) => setWordCountInput(event.target.value)}
-                    onBlur={handleWordCountBlur}
-                    className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-sm font-semibold tabular-nums text-stone-900 outline-none transition-colors focus:border-[#2b4c7e] focus:bg-white focus:ring-2 focus:ring-[#2b4c7e]/20"
-                  />
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {WORD_COUNT_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        aria-pressed={parsedWordCount === preset}
-                        onClick={() => setWordCountInput(String(preset))}
-                        className={`flex-1 cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
-                          parsedWordCount === preset
-                            ? "border-[#2b4c7e] bg-[#2b4c7e] text-white"
-                            : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50"
-                        }`}
-                      >
-                        {preset}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="reading-chars-per-word"
-                      className="text-xs font-medium text-stone-700"
-                    >
-                      Characters per Word
-                    </label>
-                    <span className="text-[11px] text-stone-400">
-                      {MIN_CHARS_PER_WORD}–{MAX_CHARS_PER_WORD}
-                    </span>
-                  </div>
-                  <input
-                    id="reading-chars-per-word"
-                    type="number"
-                    min={MIN_CHARS_PER_WORD}
-                    max={MAX_CHARS_PER_WORD}
-                    value={charsPerWordInput}
-                    onChange={(event) =>
-                      setCharsPerWordInput(event.target.value)
-                    }
-                    onBlur={handleCharsPerWordBlur}
-                    className="mt-2 w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-sm font-semibold tabular-nums text-stone-900 outline-none transition-colors focus:border-[#2b4c7e] focus:bg-white focus:ring-2 focus:ring-[#2b4c7e]/20"
-                  />
-                </div>
-
-                <div>
-                  <p className="text-xs font-medium text-stone-700">
-                    Direction
-                  </p>
-                  <div className="mt-2 flex rounded-full border border-stone-200 bg-stone-50 p-1">
-                    {DIRECTION_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={direction === option.value}
-                        onClick={() => setDirection(option.value)}
-                        className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                          direction === option.value
-                            ? "bg-[#2b4c7e] text-white shadow-2xs"
-                            : "text-stone-600 hover:text-stone-900"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6">
-          <h2 className="text-lg font-semibold tracking-tight text-stone-900">
-            Summary
-          </h2>
-
-          <dl className="mt-4 space-y-2.5 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-stone-500">Selected:</dt>
-              <dd className="font-semibold text-stone-900">
-                {selectedCount} Characters
-              </dd>
-            </div>
-            {gameType === "quiz" ? (
-              <>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-stone-500">Estimated Questions:</dt>
-                  <dd className="font-semibold text-stone-900">
-                    {estimatedQuestions}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-stone-500">Mode:</dt>
-                  <dd className="font-semibold text-stone-900">
-                    {modeSummaryLabel} ({inputSummaryLabel})
-                  </dd>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-stone-500">Total Words:</dt>
-                  <dd className="font-semibold text-stone-900">
-                    {parsedWordCount} ({parsedCharsPerWord} chars/word)
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-stone-500">Mode:</dt>
-                  <dd className="font-semibold text-stone-900">
-                    Reading ({directionSummaryLabel})
-                  </dd>
-                </div>
-              </>
-            )}
-          </dl>
-
-          <button
-            type="button"
-            disabled={selectedCount === 0}
-            onClick={handleStart}
-            className="mt-5 block w-full cursor-pointer rounded-xl bg-[#2b4c7e] px-4 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#233e68] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {gameType === "quiz" ? startLabel : resolvedReadingStartLabel}
-          </button>
-
-          <Link
-            href="/"
-            className="mt-3 block text-center text-xs font-medium text-stone-500 transition-colors hover:text-stone-900"
-          >
-            ← Back to Script Selection
-          </Link>
-        </div>
-      </aside>
+      <SetupConfigSidebar
+        gameType={gameType}
+        mode={mode}
+        direction={direction}
+        inputStyle={inputStyle}
+        wordCountInput={wordCountInput}
+        charsPerWordInput={charsPerWordInput}
+        parsedWordCount={parsedWordCount}
+        parsedCharsPerWord={parsedCharsPerWord}
+        selectedCount={selectedCount}
+        selectionBreakdown={selectionBreakdown}
+        startLabel={startLabel}
+        readingStartLabel={resolvedReadingStartLabel}
+        onGameTypeChange={setGameType}
+        onModeChange={setMode}
+        onDirectionChange={setDirection}
+        onInputStyleChange={setInputStyle}
+        onWordCountChange={setWordCountInput}
+        onWordCountBlur={handleWordCountBlur}
+        onCharsPerWordChange={setCharsPerWordInput}
+        onCharsPerWordBlur={handleCharsPerWordBlur}
+        onStart={handleStart}
+      />
     </div>
   );
 }
