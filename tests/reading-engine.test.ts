@@ -80,6 +80,7 @@ describe("reading engine", () => {
       romaji: "shichidu",
       prompt: "しちづ",
       expected: "shichidu",
+      targetScript: "hiragana",
     };
 
     expect(
@@ -117,6 +118,7 @@ describe("reading engine", () => {
       romaji: "shichi",
       prompt: "しち",
       expected: "shichi",
+      targetScript: "hiragana",
     };
 
     expect(
