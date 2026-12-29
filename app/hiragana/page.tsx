@@ -1,8 +1,8 @@
 import KanaQuizSetup from "../_components/kana-quiz-setup";
-import hiraganaGroupsData from "../_data/hiragana-groups.json";
-import type { KanaGroupCardData } from "../_types/kana-group";
+import { HIRAGANA_GROUPS } from "../_data/kana";
+import { countTotalCharacters } from "../_lib/quiz-setup";
 
-const HIRAGANA_GROUPS = hiraganaGroupsData as KanaGroupCardData[];
+const TOTAL_HIRAGANA_CHARACTERS = countTotalCharacters(HIRAGANA_GROUPS);
 
 export default function HiraganaPage() {
   return (
@@ -16,12 +16,13 @@ export default function HiraganaPage() {
             ひらがな 練習設定
           </p>
           <span className="inline-flex items-center rounded-full bg-stone-200/70 px-2.5 py-0.5 text-xs font-medium text-stone-700">
-            46 Characters Available
+            {TOTAL_HIRAGANA_CHARACTERS} Characters Available
           </span>
         </div>
       </div>
 
       <KanaQuizSetup
+        script="hiragana"
         groups={HIRAGANA_GROUPS}
         startLabel="Start Hiragana Quiz →"
         startHref="/hiragana/quiz"
