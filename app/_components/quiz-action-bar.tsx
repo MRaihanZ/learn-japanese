@@ -3,7 +3,9 @@ export interface QuizActionBarProps {
   shortcutHint?: string;
   onConfirm?: () => void;
   onSkip?: () => void;
+  onFinish?: () => void;
   confirmDisabled?: boolean;
+  skipDisabled?: boolean;
 }
 
 export default function QuizActionBar({
@@ -11,7 +13,9 @@ export default function QuizActionBar({
   shortcutHint = "Keyboard shortcuts: Press [1–4] or [A–D] • [Enter] to submit",
   onConfirm,
   onSkip,
+  onFinish,
   confirmDisabled = false,
+  skipDisabled = false,
 }: QuizActionBarProps) {
   return (
     <div className="w-full border-t border-stone-200/80 bg-[#fcfbf9] px-4 py-3.5 sm:px-6">
@@ -36,11 +40,21 @@ export default function QuizActionBar({
           </button>
           <button
             type="button"
+            disabled={skipDisabled}
             onClick={onSkip}
-            className="flex-1 cursor-pointer rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 sm:flex-none sm:text-sm"
+            className="flex-1 cursor-pointer rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:text-sm"
           >
             Skip Question
           </button>
+          {onFinish && (
+            <button
+              type="button"
+              onClick={onFinish}
+              className="flex-1 cursor-pointer rounded-lg border border-stone-200 bg-stone-100 px-3.5 py-2 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-200/80 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 sm:flex-none sm:text-sm"
+            >
+              Finish
+            </button>
+          )}
         </div>
       </div>
     </div>

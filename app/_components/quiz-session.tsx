@@ -1,0 +1,219 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
+import { getKanaItemsForScript } from "../_data/kana";
+import { useQuizAutoAdvance } from "../_hooks/use-quiz-auto-advance";
+import { useQuizShortcuts } from "../_hooks/use-quiz-shortcuts";
+import { useQuizTimer } from "../_hooks/use-quiz-timer";
+import { computeQuizStats } from "../_lib/quiz-engine";
+import {
+  buildQuizTitle,
+  formatElapsedTime,
+  getGroupSubtitle,
+  getQuestionPrompt,
+  getShortcutHint,
+} from "../_lib/quiz-format";
+import { useQuizStore } from "../_store/quiz-store";
+import type { KanaScript } from "../_types/kana";
+import Navbar from "./navbar";
+import QuizActionBar from "./quiz-action-bar";
+import QuizMultipleChoice from "./quiz-multiple-choice";
+import QuizProgressBar from "./quiz-progress-bar";
+import QuizQuestionCard from "./quiz-question-card";
+import QuizSummary from "./quiz-summary";
+import QuizTypingInput from "./quiz-typing-input";
+
+export interface QuizSessionProps {
+  script: KanaScript;
+}
+
+export default function QuizSession({ script }: QuizSessionProps) {
+  const router = useRouter();
+
+  const activeScript = useQuizStore((state) => state.activeScript);
+  const config = useQuizStore((state) => state.config);
+  const pool = useQuizStore((state) => state.pool);
+  const queue = useQuizStore((state) => state.queue);
+  const currentIndex = useQuizStore((state) => state.currentIndex);
+  const currentQuestion = useQuizStore((state) => state.currentQuestion);
+  const phase = useQuizStore((state) => state.phase);
+  const selectedChoiceKey = useQuizStore((state) => state.selectedChoiceKey);
+  const typingValue = useQuizStore((state) => state.typingValue);
+  const lastFeedback = useQuizStore((state) => state.lastFeedback);
+  const history = useQuizStore((state) => state.history);
+  const streak = useQuizStore((state) => state.streak);
+  const bestStreak = useQuizStore((state) => state.bestStreak);
+  const elapsedSeconds = useQuizStore((state) => state.elapsedSeconds);
+
+  const selectChoice = useQuizStore((state) => state.selectChoice);
+  const setTypingValue = useQuizStore((state) => state.setTypingValue);
+  const submitAnswer = useQuizStore((state) => state.submitAnswer);
+  const skipQuestion = useQuizStore((state) => state.skipQuestion);
+  const advanceQuestion = useQuizStore((state) => state.advanceQuestion);
+  const finishSession = useQuizStore((state) => state.finishSession);
+  const restartSession = useQuizStore((state) => state.restartSession);
+  const tickTimer = useQuizStore((state) => state.tickTimer);
+  const resetSession = useQuizStore((state) => state.resetSession);
+
+  const hasValidSession =
+    phase !== "idle" && activeScript === script && config !== null;
+
+  useEffect(() => {
+    if (!hasValidSession) {
+      router.replace(`/${script}`);
+    }
+  }, [hasValidSession, router, script]);
+
+  const isRunning = hasValidSession && (phase === "playing" || phase === "feedback");
+  const isMultipleChoice = config?.inputStyle === "multiple-choice";
+  const canConfirm =
+    phase === "playing" &&
+    (isMultipleChoice
+      ? selectedChoiceKey !== null
+      : typingValue.trim().length > 0);
+
+  useQuizTimer(isRunning, tickTimer);
+  useQuizAutoAdvance(hasValidSession && phase === "feedback", advanceQuestion);
+  useQuizShortcuts({
+    enabled: hasValidSession && phase === "playing" && isMultipleChoice,
+    canConfirm,
+    onSelectChoice: selectChoice,
+    onConfirm: submitAnswer,
+  });
+
+  const stats = useMemo(() => computeQuizStats(history), [history]);
+  const allScriptItems = useMemo(
+    () => getKanaItemsForScript(script),
+    [script],
+  );
+
+  if (!hasValidSession || !config) {
+    return null;
+  }
+
+  const elapsedTime = formatElapsedTime(elapsedSeconds);
+  const quizTitle = buildQuizTitle(script, config.mode, pool.length);
+
+  function handleExit() {
+    resetSession();
+    router.push(`/${script}`);
+  }
+
+  if (phase === "finished") {
+    return (
+      <div className="flex flex-1 flex-col">
+        <Navbar
+          quiz={{
+            title: quizTitle,
+            correct: stats.correct,
+            answered: stats.answered,
+            elapsedTime,
+            onExit: handleExit,
+          }}
+        />
+        <QuizSummary
+          script={script}
+          mode={config.mode}
+          stats={stats}
+          bestStreak={bestStreak}
+          elapsedTime={elapsedTime}
+          history={history}
+          onRestart={restartSession}
+          onBackToSetup={handleExit}
+        />
+      </div>
+    );
+  }
+
+  if (!currentQuestion) {
+    return null;
+  }
+
+  const isRomajiDisplay = config.direction === "romaji-to-kana";
+  const displayedPrompt = getQuestionPrompt(
+    script,
+    config.direction,
+    config.inputStyle,
+  );
+  const displayedCharacter = isRomajiDisplay
+    ? currentQuestion.item.romaji
+    : currentQuestion.item.kana;
+  const displayedNote = isRomajiDisplay
+    ? currentQuestion.item.displayNote
+    : undefined;
+  const groupSubtitle = getGroupSubtitle(
+    currentQuestion.item,
+    config.direction,
+    config.inputStyle,
+    allScriptItems,
+  );
+  const shortcutHint = getShortcutHint(config.inputStyle, config.direction);
+  const questionKey = `${currentIndex}-${currentQuestion.item.id}`;
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <Navbar
+        quiz={{
+          title: quizTitle,
+          correct: stats.correct,
+          answered: stats.answered,
+          elapsedTime,
+          onExit: handleExit,
+        }}
+      />
+      <QuizProgressBar
+        currentQuestion={currentIndex + 1}
+        totalQuestions={config.mode === "classic" ? queue.length : undefined}
+      />
+
+      <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-10">
+        <p className="text-center text-xs font-medium text-stone-600 sm:text-sm">
+          {groupSubtitle}
+        </p>
+
+        <div className="mt-5">
+          <QuizQuestionCard
+            prompt={displayedPrompt}
+            character={displayedCharacter}
+            note={displayedNote}
+            isRomajiDisplay={isRomajiDisplay}
+          />
+        </div>
+
+        <div className="mt-5">
+          {isMultipleChoice ? (
+            <QuizMultipleChoice
+              options={currentQuestion.choices}
+              selectedKey={selectedChoiceKey}
+              feedback={lastFeedback}
+              disabled={phase !== "playing"}
+              onSelect={selectChoice}
+            />
+          ) : (
+            <QuizTypingInput
+              value={typingValue}
+              script={script}
+              direction={config.direction}
+              questionKey={questionKey}
+              feedback={lastFeedback}
+              disabled={phase !== "playing"}
+              onChange={setTypingValue}
+              onSubmit={submitAnswer}
+            />
+          )}
+        </div>
+      </section>
+
+      <QuizActionBar
+        streak={streak}
+        shortcutHint={shortcutHint}
+        onConfirm={submitAnswer}
+        onSkip={skipQuestion}
+        onFinish={config.mode === "infinity" ? finishSession : undefined}
+        confirmDisabled={!canConfirm}
+        skipDisabled={phase !== "playing"}
+      />
+    </div>
+  );
+}
