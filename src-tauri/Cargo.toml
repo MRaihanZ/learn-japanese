@@ -1,0 +1,19 @@
+[package]
+name = "learn-japanese"
+version = "1.2.1"
+description = "Practice Japanese Hiragana and Katakana — Quiz & Reading desktop app"
+authors = ["MRaihanZ"]
+license = "Apache-2.0"
+edition = "2021"
+
+[lib]
+name = "learn_japanese_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

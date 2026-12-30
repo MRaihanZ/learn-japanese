@@ -16,10 +16,11 @@ coverage
 # Local env files
 .env*
 
-# Raw external datasets & tests (not needed for production image)
+# Raw external datasets, tests & desktop wrapper (not needed for production image)
 data
 tests
 vitest.config.mts
+src-tauri
 
 # Docker & documentation
 Dockerfile
