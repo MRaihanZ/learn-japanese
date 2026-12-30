@@ -37,27 +37,27 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 <!-- END:nextjs-agent-feedback -->
 
-## Project Specification: Stage 1 Kana Quiz Web App
+## Project Specification: Stage 1 Kana Quiz Web & Desktop App
 
 Follow the approved Stage 1 scope, conventions, and architecture below without inventing unrequested features.
 
 ### 1. Current Project Status
 
-The core **Stage 1** Hiragana & Katakana quiz experience is implemented and playable:
+The core **Stage 1** Hiragana, Katakana, and Mixed Kana quiz & reading experience is implemented and playable across Web, Docker, and Tauri v2 Desktop (`v1.2.1`):
 
 - **Implemented:**
-  - Root layout (`app/layout.tsx`) with warm paper theme (`bg-[#faf9f6]`, `#fcfbf9` header/footer, `#2b4c7e` accent), `DefaultNavbar` (mobile drawer on `< md`), and minimal `Footer` (brand lockup + `MRaihanZ` GitHub credit link; auto-hidden on `*/quiz` and `*/reading`).
+  - Root layout (`app/layout.tsx`) with warm paper theme (`bg-[#faf9f6]`, `#fcfbf9` header/footer, `#2b4c7e` accent), `#2b4c7e` `か` SVG favicon (`app/icon.svg`), `DefaultNavbar` (mobile drawer on `< md` closing on `Escape` and route change), and minimal `Footer` (brand lockup + `MRaihanZ` GitHub credit link; auto-hidden on `*/quiz` and `*/reading`).
   - Home script-selection page (`app/page.tsx`) with links to `/hiragana`, `/katakana`, and `/hirakata`.
   - Canonical types (`app/_types/kana.ts`, `app/_types/reading.ts`) and normalized curated 212-item kana dataset (`app/_data/kana.ts`, derived from `app/_data/hiragana-groups.json` & `app/_data/katakana-groups.json` — 27 groups / 106 characters per script: 46 Gojūon, 20 Dakuon, 5 Handakuon, 33 Yōon, 2 Archaic, with canonical `romaji`, `acceptedRomaji` aliases, deterministic IDs, and disambiguation notes).
   - Decoupled pure libraries in `app/_lib/`:
     - `kana-validation.ts` — Unicode range, duplicate, and alias integrity checks.
-    - `quiz-engine.ts` — pool filtering, Fisher-Yates shuffle, distinct distractor generation with small-pool fallback, `wanakana` typing conversion, answer grading, and session stats.
+    - `quiz-engine.ts` — pool filtering (`KanaPoolFilterConfig`), Fisher-Yates shuffle, distinct distractor generation with small-pool fallback, `wanakana` typing conversion, IMEMode-first answer normalization (`nn`/`nna` safe), answer grading, and session stats.
     - `quiz-setup.ts` — single-script & mixed-script group/category selection math and `QuizConfig` builders.
     - `quiz-format.ts` — timer, title, prompt, and spoiler-free subtitle formatters.
-    - `reading-engine.ts` — multi-character random kana word generation (avoiding ambiguous `ん` placement, disambiguating `ぢ`/`づ`, supporting `Random (2–5)` or `Custom (1–12)` word lengths and per-word script selection in mixed `romaji-to-kana`), multi-character Hepburn/Kunrei alias grading, live prefix typo validation, and WPM/CPM/accuracy stats.
+    - `reading-engine.ts` — multi-character random kana word generation (avoiding ambiguous `ん` placement, disambiguating `ぢ`/`づ`, supporting `Random (2–5)` or `Custom (1–12)` word lengths and per-word script selection in mixed `romaji-to-kana`), `parseNumberInput` safe numeric fallback, multi-character Hepburn/Kunrei alias grading, live prefix typo validation, and WPM/CPM/accuracy stats.
     - `reading-setup.ts` & `reading-format.ts` — Reading Mode presets, `ReadingConfig` builders, and HUD title/length/hint formatters.
   - Session-only Zustand stores (`app/_store/quiz-store.ts`, `app/_store/reading-store.ts`, no `localStorage`) with **Pause / Resume** timer support (`isPaused`, `togglePause`, pause-safe accumulated elapsed time in Reading Mode) and early **Finish** (`finishSession`), paired with dedicated side-effect hooks (`app/_hooks/use-quiz-timer.ts`, `use-quiz-shortcuts.ts`, `use-quiz-auto-advance.ts`, `use-reading-timer.ts`).
-  - Interactive Hiragana, Katakana, and Mixed Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`, `app/hirakata/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`) and independent per-script Hiragana/Katakana tabs on `/hirakata`, live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`, `app/hirakata/quiz/page.tsx`) via `QuizSession` (2×2 responsive multiple choice, `wanakana` typing, pause/resume via `SessionPausedCard`, early `Finish` in Classic & Infinity), and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`, `app/hirakata/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, `Random (2–5)` or `Custom (1–12)` chars/word, Kana↔Rōmaji direction, live prefix validation, `[Space]`/`[Enter]` word advance, pause/resume, early `Finish`, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
+  - Interactive Hiragana, Katakana, and Mixed Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`, `app/hirakata/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`) and independent per-script Hiragana/Katakana tabs on `/hirakata`, live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`, `app/hirakata/quiz/page.tsx`) via `QuizSession` (2×2 responsive multiple choice, `wanakana` typing, completed-count progress bar, pause/resume via `SessionPausedCard`, early `Finish` in Classic & Infinity, `displayNote` disambiguation & empty-session summary), and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`, `app/hirakata/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, `Random (2–5)` or `Custom (1–12)` chars/word, Kana↔Rōmaji direction, live prefix validation, ASCII & full-width `\u3000` `[Space]`/`[Enter]` word advance, input refocus on Skip/New Set, pause/resume, early `Finish`, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
   - Vitest configuration (`vitest.config.mts`, `pnpm test`, `pnpm test:watch`) with 30 unit tests across 5 files in `tests/`.
   - Multi-stage standalone Docker setup (`Dockerfile`, `.dockerignore`, `docker-compose.yml`, `output: "standalone"` in `next.config.ts`) exposing port `3000`.
   - Tauri v2 Rust desktop shell (`src-tauri/`, `scripts/build-tauri.mjs`, `@tauri-apps/cli`), using `TAURI_BUILD=1` in `next.config.ts` to emit a static export (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`, disabling `cacheComponents`/`partialPrefetching` during static export) while keeping Docker/web `standalone` builds intact.
@@ -98,15 +98,17 @@ This project uses a **root-level `app/` directory** (there is no `src/` folder; 
 - `app/_types/` — Shared TypeScript types (`kana-group.ts`, `kana.ts`, `reading.ts`).
 - `tests/` — Vitest unit tests (`kana-data.test.ts`, `quiz-engine.test.ts`, `quiz-store.test.ts`, `reading-engine.test.ts`, `hirakata.test.ts`).
 - `scripts/` — Build helper scripts (`build-tauri.mjs`).
-- `src-tauri/` — Tauri v2 Rust desktop shell (`Cargo.toml`, `build.rs`, `tauri.conf.json`, `capabilities/default.json`, `icons/`, `src/lib.rs`, `src/main.rs`).
+- `src-tauri/` — Tauri v2 Rust desktop shell (`Cargo.toml`, `Cargo.lock`, `build.rs`, `tauri.conf.json`, `capabilities/default.json`, `icons/`, `src/lib.rs`, `src/main.rs`). `.gitignore` ignores `/src-tauri/target/` and `/src-tauri/gen/schemas/`.
 - `data/` — Raw external datasets (currently untracked in git; not imported directly by `app/`).
 
 Keep UI components clean and thin; put pure logic in `app/_lib/`, session state in `app/_store/`, and side-effects in `app/_hooks/`.
 
-### 4. Known Issues & Notes to Be Aware Of
+### 4. Known Issues & Important Notes
 
-1. **Audio deferred:** `QuizQuestionCard` only renders the `"Listen [Space]"` button when `onListen` is passed (hidden in Stage 1).
-2. **Commented-out nav links:** `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
+1. **Trailing-slash-safe routing:** Because `TAURI_BUILD=1` enables `trailingSlash: true`, any `usePathname()` check (`DefaultNavbar`, `Footer`, `Navbar`, or new components) must normalize trailing slashes (`pathname.replace(/\/+$/, "")` for non-root paths) so routes behave identically in both Web (`standalone`) and Tauri (`export`) builds.
+2. **Version sync across Web & Desktop:** App version is tracked in three files — `package.json`, `src-tauri/Cargo.toml`, and `src-tauri/tauri.conf.json`. Keep all three synchronized on version bumps.
+3. **Audio deferred:** `QuizQuestionCard` only renders the `"Listen [Space]"` button when `onListen` is passed (hidden in Stage 1).
+4. **Commented-out nav links:** `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
 
 ### 5. Source Data & Sanitization Pipeline
 

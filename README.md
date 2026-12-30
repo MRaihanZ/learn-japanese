@@ -1,8 +1,8 @@
-# Learn Japanese — かな QUIZ (Kana Quiz Web App)
+# Learn Japanese — かな QUIZ (Web & Desktop App)
 
-A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicing Japanese **Hiragana** and **Katakana** with multiple-choice and typing modes.
+A Next.js (App Router) + TypeScript + Tailwind CSS + Tauri v2 application for practicing Japanese **Hiragana** and **Katakana** via multiple-choice quizzes, typing drills, and continuous reading mode — runnable as a web app, Docker container, or native offline desktop app.
 
-> **Current Phase:** Stage 1 — In Progress (session-only kana quiz engine; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in without rewriting the quiz engine.
+> **Current Phase:** Stage 1 (`v1.2.1` — session-only kana quiz & reading engines; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in cleanly.
 
 ## Features & Status
 
@@ -115,6 +115,7 @@ scripts/
 └── build-tauri.mjs                  # Cross-platform TAURI_BUILD=1 static export helper
 src-tauri/                           # Tauri v2 Rust desktop shell
 ├── Cargo.toml
+├── Cargo.lock
 ├── build.rs
 ├── tauri.conf.json
 ├── capabilities/default.json
@@ -169,15 +170,22 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Running as a Desktop App (Tauri v2)
 
-Requires Rust (`rustup` / `cargo`) and platform native build tools (MSVC C++ Build Tools + WebView2 on Windows).
+Requires Rust (`rustup` / `cargo`) and platform native build tools (MSVC C++ Build Tools + WebView2 on Windows). `pnpm tauri:build` automatically runs `pnpm build:tauri` (`TAURI_BUILD=1` static export to `out/`) without affecting Docker's `standalone` build.
 
 ```bash
 # Development window (hot reloads against Next.js dev server)
 pnpm tauri:dev
 
-# Production desktop binary & installer (output in src-tauri/target/release/)
+# Production desktop binary & installers
 pnpm tauri:build
 ```
+
+Windows build outputs:
+- Portable executable: `src-tauri/target/release/learn-japanese.exe`
+- NSIS installer: `src-tauri/target/release/bundle/nsis/Kana Quiz_<version>_x64-setup.exe`
+- MSI installer: `src-tauri/target/release/bundle/msi/Kana Quiz_<version>_x64_en-US.msi`
+
+*(Tip: on a clean Rust compile, you can cap CPU usage with `CARGO_BUILD_JOBS=4` — e.g. `$env:CARGO_BUILD_JOBS=4; pnpm tauri:build` in PowerShell.)*
 
 ### Running with Docker
 
@@ -254,8 +262,8 @@ export interface QuizConfig {
 
 ## Roadmap
 
-- **Stage 1 (Current):** Playable Hiragana, Katakana & Mixed `/hirakata` Quiz and Reading modes, decoupled engines, Zustand session stores, `wanakana` typing input, pause/resume & finish controls, Vitest test suite, and multi-stage standalone Docker setup. *(Remaining: build-time raw `data/` sanitizer `scripts/validate-kana.ts`.)*
-- **Stage 2 (Planned):** Accounts, authentication, database persistence, scoreboard/stats, and future study modules plugged into the Stage 1 engines.
+- **Stage 1 (Current):** Playable Hiragana, Katakana & Mixed `/hirakata` Quiz and Reading modes, decoupled engines, Zustand session stores, `wanakana` typing input, pause/resume & finish controls, Vitest test suite, multi-stage standalone Docker setup, and Tauri v2 offline desktop app. *(Remaining: build-time raw `data/` sanitizer `scripts/validate-kana.ts`.)*
+- **Stage 2 (Planned):** Accounts, authentication, database persistence (and/or local SQLite via Tauri for offline desktop), scoreboard/stats, and future study modules plugged into the Stage 1 engines.
 
 ## Credits & License
 
