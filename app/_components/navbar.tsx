@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -18,8 +18,10 @@ export interface NavbarQuizProps {
   elapsedTime: string;
   isPaused?: boolean;
   onTogglePause?: () => void;
+  exitLabel?: string;
   exitHref?: string;
   onExit?: () => void;
+  onBrandClick?: () => void;
 }
 
 export interface NavbarProps {
@@ -28,17 +30,35 @@ export interface NavbarProps {
 
 export default function Navbar({ quiz }: NavbarProps) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpenedAtPath, setMenuOpenedAtPath] = useState<string | null>(null);
+  const mobileMenuOpen = menuOpenedAtPath === pathname;
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpenedAtPath(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   if (quiz) {
     const accuracy =
       quiz.answered > 0 ? Math.round((quiz.correct / quiz.answered) * 100) : 0;
+    const exitLabel = quiz.exitLabel ?? "Exit Quiz";
 
     return (
       <header className="sticky top-0 z-50 w-full border-b border-stone-200/80 bg-[#fcfbf9]/95 backdrop-blur supports-[backdrop-filter]:bg-[#fcfbf9]/85">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
           <Link
             href="/"
+            onClick={quiz.onBrandClick}
             className="flex shrink-0 items-center gap-2 text-stone-900 transition-opacity hover:opacity-85 sm:gap-2.5"
           >
             <span
@@ -60,7 +80,7 @@ export default function Navbar({ quiz }: NavbarProps) {
             {quiz.title}
           </p>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <span className="hidden text-xs text-stone-600 lg:inline sm:text-sm">
               Accuracy:{" "}
               <span className="font-semibold text-stone-900">{accuracy}%</span>{" "}
@@ -71,6 +91,7 @@ export default function Navbar({ quiz }: NavbarProps) {
               <button
                 type="button"
                 onClick={quiz.onExit}
+                aria-label={exitLabel}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 sm:px-3 sm:text-sm"
               >
                 <svg
@@ -87,11 +108,13 @@ export default function Navbar({ quiz }: NavbarProps) {
                   <path d="M10.5 11l3-3-3-3" />
                   <path d="M13.5 8H6" />
                 </svg>
-                <span>Exit Quiz</span>
+                <span className="sm:hidden">Exit</span>
+                <span className="hidden sm:inline">{exitLabel}</span>
               </button>
             ) : (
               <Link
                 href={quiz.exitHref ?? "/"}
+                aria-label={exitLabel}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 sm:px-3 sm:text-sm"
               >
                 <svg
@@ -108,7 +131,8 @@ export default function Navbar({ quiz }: NavbarProps) {
                   <path d="M10.5 11l3-3-3-3" />
                   <path d="M13.5 8H6" />
                 </svg>
-                <span>Exit Quiz</span>
+                <span className="sm:hidden">Exit</span>
+                <span className="hidden sm:inline">{exitLabel}</span>
               </Link>
             )}
 
@@ -118,7 +142,7 @@ export default function Navbar({ quiz }: NavbarProps) {
                 onClick={quiz.onTogglePause}
                 aria-pressed={Boolean(quiz.isPaused)}
                 aria-label={quiz.isPaused ? "Resume timer" : "Pause timer"}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-1 sm:px-3 sm:text-sm ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-1 sm:px-3 sm:text-sm ${
                   quiz.isPaused
                     ? "border-[#2b4c7e]/40 bg-[#2b4c7e]/10 text-[#2b4c7e] hover:bg-[#2b4c7e]/15"
                     : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50 hover:text-stone-900"
@@ -151,7 +175,7 @@ export default function Navbar({ quiz }: NavbarProps) {
             )}
 
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
+              className={`rounded-full px-2 py-1 text-xs font-medium tabular-nums transition-colors sm:px-2.5 ${
                 quiz.isPaused
                   ? "bg-amber-100/90 text-amber-800"
                   : "bg-[#efeae1] text-stone-700"
@@ -173,7 +197,7 @@ export default function Navbar({ quiz }: NavbarProps) {
       >
         <Link
           href="/"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => setMenuOpenedAtPath(null)}
           className="flex shrink-0 items-center gap-2.5 text-stone-900 transition-opacity hover:opacity-85"
         >
           <span
@@ -239,7 +263,11 @@ export default function Navbar({ quiz }: NavbarProps) {
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-primary-nav"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          onClick={() =>
+            setMenuOpenedAtPath((prev) =>
+              prev === pathname ? null : (pathname ?? ""),
+            )
+          }
           className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-1 md:hidden"
         >
           {mobileMenuOpen ? (
@@ -286,7 +314,7 @@ export default function Navbar({ quiz }: NavbarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => setMenuOpenedAtPath(null)}
                   className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-[#2b4c7e]/10 text-[#2b4c7e]"

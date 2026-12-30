@@ -115,6 +115,7 @@ export default function QuizSession({ script }: QuizSessionProps) {
             answered: stats.answered,
             elapsedTime,
             onExit: handleExit,
+            onBrandClick: resetSession,
           }}
         />
         <QuizSummary
@@ -171,11 +172,13 @@ export default function QuizSession({ script }: QuizSessionProps) {
           isPaused,
           onTogglePause: togglePause,
           onExit: handleExit,
+          onBrandClick: resetSession,
         }}
       />
       <QuizProgressBar
         currentQuestion={currentIndex + 1}
         totalQuestions={config.mode === "classic" ? queue.length : undefined}
+        completedCount={stats.answered}
       />
 
       <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-10">

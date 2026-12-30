@@ -113,7 +113,11 @@ export default function ReadingSummary({
           <p className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-center text-sm font-medium text-emerald-800">
             Flawless run — every word read and typed accurately!
           </p>
-        ) : null}
+        ) : (
+          <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-center text-sm text-stone-600">
+            No words were completed in this session.
+          </p>
+        )}
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button

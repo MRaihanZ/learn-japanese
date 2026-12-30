@@ -1,17 +1,23 @@
 export interface QuizProgressBarProps {
   currentQuestion: number;
   totalQuestions?: number;
+  completedCount?: number;
   unitLabel?: string;
 }
 
 export default function QuizProgressBar({
   currentQuestion,
   totalQuestions,
+  completedCount,
   unitLabel = "Question",
 }: QuizProgressBarProps) {
   const isFinite = typeof totalQuestions === "number" && totalQuestions > 0;
+  const filledUnits =
+    typeof completedCount === "number"
+      ? completedCount
+      : Math.max(0, currentQuestion - 1);
   const progress = isFinite
-    ? Math.min(100, Math.max(0, (currentQuestion / totalQuestions) * 100))
+    ? Math.min(100, Math.max(0, (filledUnits / totalQuestions) * 100))
     : 100;
 
   return (

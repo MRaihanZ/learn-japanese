@@ -84,13 +84,20 @@ export default function QuizSummary({
                   key={`${record.item.id}-${index}`}
                   className="flex items-center justify-between rounded-xl border border-stone-200/90 bg-stone-50/50 px-3.5 py-2.5"
                 >
-                  <div>
-                    <span className="text-xl font-semibold text-stone-900">
-                      {record.item.kana}
-                    </span>
-                    <span className="ml-2 text-sm font-medium text-[#2b4c7e]">
-                      {record.item.romaji}
-                    </span>
+                  <div className="min-w-0">
+                    <div>
+                      <span className="text-xl font-semibold text-stone-900">
+                        {record.item.kana}
+                      </span>
+                      <span className="ml-2 text-sm font-medium text-[#2b4c7e]">
+                        {record.item.romaji}
+                      </span>
+                    </div>
+                    {record.item.displayNote && (
+                      <p className="text-[11px] text-stone-500">
+                        {record.item.displayNote}
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
@@ -109,7 +116,11 @@ export default function QuizSummary({
           <p className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-center text-sm font-medium text-emerald-800">
             Perfect session — every character answered correctly!
           </p>
-        ) : null}
+        ) : (
+          <p className="mt-6 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-center text-sm text-stone-600">
+            No questions were answered in this session.
+          </p>
+        )}
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <button

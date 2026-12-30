@@ -97,6 +97,11 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
     inputRef.current?.focus();
   }
 
+  function handleSkipWord() {
+    skipCurrentWord();
+    inputRef.current?.focus();
+  }
+
   if (phase === "finished") {
     return (
       <div className="flex flex-1 flex-col">
@@ -106,7 +111,9 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
             correct: stats.correct,
             answered: stats.completed,
             elapsedTime,
+            exitLabel: "Exit Reading",
             onExit: handleExit,
+            onBrandClick: resetSession,
           }}
         />
         <ReadingSummary
@@ -148,12 +155,15 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
           elapsedTime,
           isPaused,
           onTogglePause: togglePause,
+          exitLabel: "Exit Reading",
           onExit: handleExit,
+          onBrandClick: resetSession,
         }}
       />
       <QuizProgressBar
         currentQuestion={Math.min(currentIndex + 1, words.length)}
         totalQuestions={words.length}
+        completedCount={stats.completed}
         unitLabel="Word"
       />
 
@@ -242,7 +252,7 @@ export default function ReadingSession({ script }: ReadingSessionProps) {
             <button
               type="button"
               disabled={isPaused}
-              onClick={skipCurrentWord}
+              onClick={handleSkipWord}
               className="flex-1 cursor-pointer rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:text-sm"
             >
               Skip Word
