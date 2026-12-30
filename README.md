@@ -4,6 +4,19 @@ A Next.js (App Router) + TypeScript + Tailwind CSS + Tauri v2 application for pr
 
 > **Current Phase:** Stage 1 (`v1.3.0` — session-only kana quiz & reading engines; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in cleanly.
 
+## Download Desktop App
+
+Prebuilt offline desktop executables and installers are available on GitHub Releases:
+
+- **Latest Release:** [v1.3.0 — Kana Quiz Desktop (Windows, Linux & macOS)](https://github.com/MRaihanZ/learn-japanese/releases/tag/v1.3.0)
+
+| Platform | Available Downloads |
+| --- | --- |
+| **Windows (x64)** | Portable (`Kana-Quiz_1.3.0_windows-x64-portable.exe`), NSIS Installer (`Kana-Quiz_1.3.0_windows-x64-setup.exe`), MSI (`Kana-Quiz_1.3.0_windows-x64.msi`) |
+| **Linux (x64)** | AppImage (`Kana-Quiz_1.3.0_linux-x86_64.AppImage`), Debian/Ubuntu (`Kana-Quiz_1.3.0_linux-amd64.deb`), RPM (`Kana-Quiz_1.3.0_linux-x86_64.rpm`) |
+| **macOS (Universal)** | Disk Image (`Kana-Quiz_1.3.0_macos-universal.dmg`), App Archive (`Kana-Quiz_1.3.0_macos-universal.app.tar.gz`) |
+| **Checksums** | `SHA256SUMS.txt` |
+
 ## Features & Status
 
 ### Implemented
@@ -170,7 +183,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Running as a Desktop App (Tauri v2)
 
-Requires Rust (`rustup` / `cargo`) and platform native build tools (MSVC C++ Build Tools + WebView2 on Windows). `pnpm tauri:build` automatically runs `pnpm build:tauri` (`TAURI_BUILD=1` static export to `out/`) without affecting Docker's `standalone` build.
+If you just want to use the desktop app without building from source, download the prebuilt executable or installer from the [v1.3.0 GitHub Release](https://github.com/MRaihanZ/learn-japanese/releases/tag/v1.3.0).
+
+To build locally, you need Rust (`rustup` / `cargo`) and platform native build tools (MSVC C++ Build Tools + WebView2 on Windows). `pnpm tauri:build` automatically runs `pnpm build:tauri` (`TAURI_BUILD=1` static export to `out/`) without affecting Docker's `standalone` build.
 
 ```bash
 # Development window (hot reloads against Next.js dev server)
