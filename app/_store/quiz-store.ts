@@ -35,6 +35,7 @@ export interface QuizSessionState {
   streak: number;
   bestStreak: number;
   elapsedSeconds: number;
+  isPaused: boolean;
 }
 
 export interface QuizSessionActions {
@@ -44,6 +45,7 @@ export interface QuizSessionActions {
   submitAnswer: () => void;
   skipQuestion: () => void;
   advanceQuestion: () => void;
+  togglePause: () => void;
   finishSession: () => void;
   restartSession: () => void;
   tickTimer: () => void;
@@ -67,6 +69,7 @@ const INITIAL_STATE: QuizSessionState = {
   streak: 0,
   bestStreak: 0,
   elapsedSeconds: 0,
+  isPaused: false,
 };
 
 export const useQuizStore = create<QuizStore>((set, get) => ({
@@ -99,8 +102,12 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   },
 
   selectChoice: (key) => {
-    const { phase, config } = get();
-    if (phase !== "playing" || config?.inputStyle !== "multiple-choice") {
+    const { phase, config, isPaused } = get();
+    if (
+      isPaused ||
+      phase !== "playing" ||
+      config?.inputStyle !== "multiple-choice"
+    ) {
       return;
     }
 
@@ -108,8 +115,9 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   },
 
   setTypingValue: (rawValue) => {
-    const { phase, config, currentQuestion } = get();
+    const { phase, config, currentQuestion, isPaused } = get();
     if (
+      isPaused ||
       phase !== "playing" ||
       !config ||
       !currentQuestion ||
@@ -129,6 +137,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   submitAnswer: () => {
     const {
       phase,
+      isPaused,
       config,
       currentQuestion,
       selectedChoiceKey,
@@ -138,7 +147,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
       bestStreak,
     } = get();
 
-    if (phase !== "playing" || !config || !currentQuestion) {
+    if (isPaused || phase !== "playing" || !config || !currentQuestion) {
       return;
     }
 
@@ -208,8 +217,8 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   },
 
   skipQuestion: () => {
-    const { phase, config, currentQuestion, history } = get();
-    if (phase !== "playing" || !config || !currentQuestion) {
+    const { phase, isPaused, config, currentQuestion, history } = get();
+    if (isPaused || phase !== "playing" || !config || !currentQuestion) {
       return;
     }
 
@@ -245,6 +254,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   advanceQuestion: () => {
     const {
       phase,
+      isPaused,
       config,
       activeScript,
       pool,
@@ -253,7 +263,7 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
       currentQuestion,
     } = get();
 
-    if (phase !== "feedback" || !config || !activeScript) {
+    if (isPaused || phase !== "feedback" || !config || !activeScript) {
       return;
     }
 
@@ -298,11 +308,20 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
     });
   },
 
+  togglePause: () => {
+    const { phase, isPaused } = get();
+    if (phase !== "playing" && phase !== "feedback") {
+      return;
+    }
+    set({ isPaused: !isPaused });
+  },
+
   finishSession: () => {
     const { phase } = get();
     if (phase === "playing" || phase === "feedback") {
       set({
         phase: "finished",
+        isPaused: false,
         lastFeedback: null,
         selectedChoiceKey: null,
         typingValue: "",
@@ -319,8 +338,8 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   },
 
   tickTimer: () => {
-    const { phase, elapsedSeconds } = get();
-    if (phase === "playing" || phase === "feedback") {
+    const { phase, isPaused, elapsedSeconds } = get();
+    if (!isPaused && (phase === "playing" || phase === "feedback")) {
       set({ elapsedSeconds: elapsedSeconds + 1 });
     }
   },

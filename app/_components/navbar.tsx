@@ -16,6 +16,8 @@ export interface NavbarQuizProps {
   correct: number;
   answered: number;
   elapsedTime: string;
+  isPaused?: boolean;
+  onTogglePause?: () => void;
   exitHref?: string;
   onExit?: () => void;
 }
@@ -110,7 +112,51 @@ export default function Navbar({ quiz }: NavbarProps) {
               </Link>
             )}
 
-            <span className="rounded-full bg-[#efeae1] px-2.5 py-1 text-xs font-medium tabular-nums text-stone-700">
+            {quiz.onTogglePause && (
+              <button
+                type="button"
+                onClick={quiz.onTogglePause}
+                aria-pressed={Boolean(quiz.isPaused)}
+                aria-label={quiz.isPaused ? "Resume timer" : "Pause timer"}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-1 sm:px-3 sm:text-sm ${
+                  quiz.isPaused
+                    ? "border-[#2b4c7e]/40 bg-[#2b4c7e]/10 text-[#2b4c7e] hover:bg-[#2b4c7e]/15"
+                    : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50 hover:text-stone-900"
+                }`}
+              >
+                {quiz.isPaused ? (
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                  >
+                    <path d="M4.5 3.25a.75.75 0 0 1 1.13-.65l7.5 4.75a.75.75 0 0 1 0 1.3l-7.5 4.75A.75.75 0 0 1 4.5 12.75v-9.5z" />
+                  </svg>
+                ) : (
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-stone-500"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                  >
+                    <rect x="3.5" y="2.75" width="3" height="10.5" rx="0.75" />
+                    <rect x="9.5" y="2.75" width="3" height="10.5" rx="0.75" />
+                  </svg>
+                )}
+                <span className="hidden sm:inline">
+                  {quiz.isPaused ? "Resume" : "Pause"}
+                </span>
+              </button>
+            )}
+
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
+                quiz.isPaused
+                  ? "bg-amber-100/90 text-amber-800"
+                  : "bg-[#efeae1] text-stone-700"
+              }`}
+            >
               {quiz.elapsedTime}
             </span>
           </div>

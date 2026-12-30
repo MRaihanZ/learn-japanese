@@ -116,4 +116,39 @@ describe("Zustand quiz session store", () => {
     useQuizStore.getState().finishSession();
     expect(useQuizStore.getState().phase).toBe("finished");
   });
+
+  it("pauses timer and blocks answers while paused, and allows finishing classic mode early", () => {
+    const config = buildQuizConfigFromSelection({
+      script: "hiragana",
+      selectedLabels: ["A"],
+      mode: "classic",
+      direction: "kana-to-romaji",
+      inputStyle: "multiple-choice",
+    });
+
+    useQuizStore.getState().startSession("hiragana", config);
+    useQuizStore.getState().tickTimer();
+    expect(useQuizStore.getState().elapsedSeconds).toBe(1);
+
+    // Pause freezes timer and ignores answer selection/submission
+    useQuizStore.getState().togglePause();
+    expect(useQuizStore.getState().isPaused).toBe(true);
+    useQuizStore.getState().tickTimer();
+    expect(useQuizStore.getState().elapsedSeconds).toBe(1);
+
+    const q = useQuizStore.getState().currentQuestion!;
+    useQuizStore.getState().selectChoice(q.correctChoiceKey!);
+    expect(useQuizStore.getState().selectedChoiceKey).toBeNull();
+
+    // Resume re-enables timer
+    useQuizStore.getState().togglePause();
+    expect(useQuizStore.getState().isPaused).toBe(false);
+    useQuizStore.getState().tickTimer();
+    expect(useQuizStore.getState().elapsedSeconds).toBe(2);
+
+    // Finish early in Classic mode transitions directly to summary
+    useQuizStore.getState().finishSession();
+    expect(useQuizStore.getState().phase).toBe("finished");
+    expect(useQuizStore.getState().isPaused).toBe(false);
+  });
 });

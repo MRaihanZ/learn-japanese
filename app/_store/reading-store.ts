@@ -22,7 +22,9 @@ export interface ReadingSessionState {
   streak: number;
   bestStreak: number;
   startedAtMs: number | null;
+  accumulatedMs: number;
   elapsedMs: number;
+  isPaused: boolean;
 }
 
 export interface ReadingSessionActions {
@@ -30,6 +32,8 @@ export interface ReadingSessionActions {
   setInputValue: (rawValue: string) => void;
   submitCurrentWord: () => void;
   skipCurrentWord: () => void;
+  togglePause: () => void;
+  finishSession: () => void;
   tickElapsed: () => void;
   restartSession: () => void;
   resetSession: () => void;
@@ -49,8 +53,21 @@ const INITIAL_STATE: ReadingSessionState = {
   streak: 0,
   bestStreak: 0,
   startedAtMs: null,
+  accumulatedMs: 0,
   elapsedMs: 0,
+  isPaused: false,
 };
+
+function computeCurrentElapsedMs(
+  accumulatedMs: number,
+  startedAtMs: number | null,
+  now: number,
+): number {
+  if (startedAtMs === null) {
+    return accumulatedMs;
+  }
+  return accumulatedMs + Math.max(0, now - startedAtMs);
+}
 
 export const useReadingStore = create<ReadingStore>((set, get) => ({
   ...INITIAL_STATE,
@@ -84,9 +101,9 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
   },
 
   setInputValue: (rawValue) => {
-    const { phase, config, words, currentIndex, startedAtMs } = get();
+    const { phase, isPaused, config, words, currentIndex, startedAtMs } = get();
     const currentWord = words[currentIndex];
-    if (phase !== "playing" || !config || !currentWord) {
+    if (isPaused || phase !== "playing" || !config || !currentWord) {
       return;
     }
 
@@ -110,6 +127,7 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
   submitCurrentWord: () => {
     const {
       phase,
+      isPaused,
       config,
       words,
       currentIndex,
@@ -118,9 +136,10 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
       streak,
       bestStreak,
       startedAtMs,
+      accumulatedMs,
     } = get();
 
-    if (phase !== "playing" || !config) {
+    if (isPaused || phase !== "playing" || !config) {
       return;
     }
 
@@ -131,6 +150,12 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
 
     const now = Date.now();
     const effectiveStart = startedAtMs ?? now;
+    const nextElapsedMs = computeCurrentElapsedMs(
+      accumulatedMs,
+      effectiveStart,
+      now,
+    );
+
     const { isCorrect, normalizedAnswer } = gradeReadingWord(
       currentWord,
       inputValue,
@@ -159,15 +184,24 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
       inputValue: "",
       streak: nextStreak,
       bestStreak: nextBestStreak,
-      startedAtMs: effectiveStart,
-      elapsedMs: Math.max(0, now - effectiveStart),
+      startedAtMs: isFinished ? null : effectiveStart,
+      accumulatedMs: isFinished ? nextElapsedMs : accumulatedMs,
+      elapsedMs: nextElapsedMs,
       phase: isFinished ? "finished" : "playing",
     });
   },
 
   skipCurrentWord: () => {
-    const { phase, words, currentIndex, results, startedAtMs } = get();
-    if (phase !== "playing") {
+    const {
+      phase,
+      isPaused,
+      words,
+      currentIndex,
+      results,
+      startedAtMs,
+      accumulatedMs,
+    } = get();
+    if (isPaused || phase !== "playing") {
       return;
     }
 
@@ -178,6 +212,12 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
 
     const now = Date.now();
     const effectiveStart = startedAtMs ?? now;
+    const nextElapsedMs = computeCurrentElapsedMs(
+      accumulatedMs,
+      effectiveStart,
+      now,
+    );
+
     const nextResults: ReadingWordResult[] = [
       ...results,
       {
@@ -196,16 +236,81 @@ export const useReadingStore = create<ReadingStore>((set, get) => ({
       currentIndex: isFinished ? currentIndex : nextIndex,
       inputValue: "",
       streak: 0,
-      startedAtMs: effectiveStart,
-      elapsedMs: Math.max(0, now - effectiveStart),
+      startedAtMs: isFinished ? null : effectiveStart,
+      accumulatedMs: isFinished ? nextElapsedMs : accumulatedMs,
+      elapsedMs: nextElapsedMs,
       phase: isFinished ? "finished" : "playing",
     });
   },
 
+  togglePause: () => {
+    const {
+      phase,
+      isPaused,
+      startedAtMs,
+      accumulatedMs,
+      results,
+      inputValue,
+    } = get();
+
+    if (phase !== "playing") {
+      return;
+    }
+
+    const now = Date.now();
+
+    if (!isPaused) {
+      const frozenMs = computeCurrentElapsedMs(accumulatedMs, startedAtMs, now);
+      set({
+        isPaused: true,
+        startedAtMs: null,
+        accumulatedMs: frozenMs,
+        elapsedMs: frozenMs,
+      });
+      return;
+    }
+
+    const hadActivity =
+      accumulatedMs > 0 || results.length > 0 || inputValue.trim().length > 0;
+
+    set({
+      isPaused: false,
+      startedAtMs: hadActivity ? now : null,
+    });
+  },
+
+  finishSession: () => {
+    const { phase, startedAtMs, accumulatedMs } = get();
+    if (phase !== "playing") {
+      return;
+    }
+
+    const frozenMs = computeCurrentElapsedMs(
+      accumulatedMs,
+      startedAtMs,
+      Date.now(),
+    );
+
+    set({
+      phase: "finished",
+      isPaused: false,
+      startedAtMs: null,
+      accumulatedMs: frozenMs,
+      elapsedMs: frozenMs,
+      inputValue: "",
+    });
+  },
+
   tickElapsed: () => {
-    const { phase, startedAtMs } = get();
-    if (phase === "playing" && startedAtMs !== null) {
-      set({ elapsedMs: Math.max(0, Date.now() - startedAtMs) });
+    const { phase, isPaused, startedAtMs, accumulatedMs } = get();
+    if (phase === "playing" && !isPaused && startedAtMs !== null) {
+      set({
+        elapsedMs: computeCurrentElapsedMs(
+          accumulatedMs,
+          startedAtMs,
+          Date.now(),
+        ),
+      });
     }
   },
 

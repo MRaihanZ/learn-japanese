@@ -24,6 +24,7 @@ import QuizProgressBar from "./quiz-progress-bar";
 import QuizQuestionCard from "./quiz-question-card";
 import QuizSummary from "./quiz-summary";
 import QuizTypingInput from "./quiz-typing-input";
+import SessionPausedCard from "./session-paused-card";
 
 export interface QuizSessionProps {
   script: PracticeScript;
@@ -46,12 +47,14 @@ export default function QuizSession({ script }: QuizSessionProps) {
   const streak = useQuizStore((state) => state.streak);
   const bestStreak = useQuizStore((state) => state.bestStreak);
   const elapsedSeconds = useQuizStore((state) => state.elapsedSeconds);
+  const isPaused = useQuizStore((state) => state.isPaused);
 
   const selectChoice = useQuizStore((state) => state.selectChoice);
   const setTypingValue = useQuizStore((state) => state.setTypingValue);
   const submitAnswer = useQuizStore((state) => state.submitAnswer);
   const skipQuestion = useQuizStore((state) => state.skipQuestion);
   const advanceQuestion = useQuizStore((state) => state.advanceQuestion);
+  const togglePause = useQuizStore((state) => state.togglePause);
   const finishSession = useQuizStore((state) => state.finishSession);
   const restartSession = useQuizStore((state) => state.restartSession);
   const tickTimer = useQuizStore((state) => state.tickTimer);
@@ -66,18 +69,23 @@ export default function QuizSession({ script }: QuizSessionProps) {
     }
   }, [hasValidSession, router, script]);
 
-  const isRunning = hasValidSession && (phase === "playing" || phase === "feedback");
+  const isRunning =
+    hasValidSession && !isPaused && (phase === "playing" || phase === "feedback");
   const isMultipleChoice = config?.inputStyle === "multiple-choice";
   const canConfirm =
+    !isPaused &&
     phase === "playing" &&
     (isMultipleChoice
       ? selectedChoiceKey !== null
       : typingValue.trim().length > 0);
 
   useQuizTimer(isRunning, tickTimer);
-  useQuizAutoAdvance(hasValidSession && phase === "feedback", advanceQuestion);
+  useQuizAutoAdvance(
+    hasValidSession && !isPaused && phase === "feedback",
+    advanceQuestion,
+  );
   useQuizShortcuts({
-    enabled: hasValidSession && phase === "playing" && isMultipleChoice,
+    enabled: hasValidSession && !isPaused && phase === "playing" && isMultipleChoice,
     canConfirm,
     onSelectChoice: selectChoice,
     onConfirm: submitAnswer,
@@ -160,6 +168,8 @@ export default function QuizSession({ script }: QuizSessionProps) {
           correct: stats.correct,
           answered: stats.answered,
           elapsedTime,
+          isPaused,
+          onTogglePause: togglePause,
           onExit: handleExit,
         }}
       />
@@ -169,41 +179,51 @@ export default function QuizSession({ script }: QuizSessionProps) {
       />
 
       <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-10">
-        <p className="text-center text-xs font-medium text-stone-600 sm:text-sm">
-          {groupSubtitle}
-        </p>
-
-        <div className="mt-5">
-          <QuizQuestionCard
-            prompt={displayedPrompt}
-            character={displayedCharacter}
-            note={displayedNote}
-            isRomajiDisplay={isRomajiDisplay}
+        {isPaused ? (
+          <SessionPausedCard
+            elapsedTime={elapsedTime}
+            onResume={togglePause}
+            onFinish={finishSession}
           />
-        </div>
+        ) : (
+          <>
+            <p className="text-center text-xs font-medium text-stone-600 sm:text-sm">
+              {groupSubtitle}
+            </p>
 
-        <div className="mt-5">
-          {isMultipleChoice ? (
-            <QuizMultipleChoice
-              options={currentQuestion.choices}
-              selectedKey={selectedChoiceKey}
-              feedback={lastFeedback}
-              disabled={phase !== "playing"}
-              onSelect={selectChoice}
-            />
-          ) : (
-            <QuizTypingInput
-              value={typingValue}
-              script={currentItemScript}
-              direction={config.direction}
-              questionKey={questionKey}
-              feedback={lastFeedback}
-              disabled={phase !== "playing"}
-              onChange={setTypingValue}
-              onSubmit={submitAnswer}
-            />
-          )}
-        </div>
+            <div className="mt-5">
+              <QuizQuestionCard
+                prompt={displayedPrompt}
+                character={displayedCharacter}
+                note={displayedNote}
+                isRomajiDisplay={isRomajiDisplay}
+              />
+            </div>
+
+            <div className="mt-5">
+              {isMultipleChoice ? (
+                <QuizMultipleChoice
+                  options={currentQuestion.choices}
+                  selectedKey={selectedChoiceKey}
+                  feedback={lastFeedback}
+                  disabled={phase !== "playing"}
+                  onSelect={selectChoice}
+                />
+              ) : (
+                <QuizTypingInput
+                  value={typingValue}
+                  script={currentItemScript}
+                  direction={config.direction}
+                  questionKey={questionKey}
+                  feedback={lastFeedback}
+                  disabled={phase !== "playing"}
+                  onChange={setTypingValue}
+                  onSubmit={submitAnswer}
+                />
+              )}
+            </div>
+          </>
+        )}
       </section>
 
       <QuizActionBar
@@ -211,9 +231,9 @@ export default function QuizSession({ script }: QuizSessionProps) {
         shortcutHint={shortcutHint}
         onConfirm={submitAnswer}
         onSkip={skipQuestion}
-        onFinish={config.mode === "infinity" ? finishSession : undefined}
+        onFinish={finishSession}
         confirmDisabled={!canConfirm}
-        skipDisabled={phase !== "playing"}
+        skipDisabled={isPaused || phase !== "playing"}
       />
     </div>
   );

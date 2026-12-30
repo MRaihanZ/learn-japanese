@@ -246,4 +246,44 @@ describe("Zustand reading session store", () => {
     expect(useReadingStore.getState().results[1].isSkipped).toBe(true);
     expect(useReadingStore.getState().bestStreak).toBe(1);
   });
+
+  it("pauses timer without counting paused duration and supports early finish", () => {
+    const config = buildReadingConfigFromSelection({
+      script: "hiragana",
+      selectedLabels: ["A"],
+      direction: "kana-to-romaji",
+      wordCount: 5,
+      charsPerWord: 3,
+    });
+
+    useReadingStore.getState().startSession("hiragana", config);
+    const firstWord = useReadingStore.getState().words[0];
+    useReadingStore.getState().setInputValue(firstWord.romaji);
+    useReadingStore.getState().submitCurrentWord();
+    expect(useReadingStore.getState().results).toHaveLength(1);
+
+    // Pause freezes timer and blocks typing/skip
+    useReadingStore.getState().togglePause();
+    expect(useReadingStore.getState().isPaused).toBe(true);
+    expect(useReadingStore.getState().startedAtMs).toBeNull();
+    const frozenElapsed = useReadingStore.getState().elapsedMs;
+
+    useReadingStore.getState().setInputValue("aaa");
+    expect(useReadingStore.getState().inputValue).toBe("");
+    useReadingStore.getState().skipCurrentWord();
+    expect(useReadingStore.getState().results).toHaveLength(1);
+    useReadingStore.getState().tickElapsed();
+    expect(useReadingStore.getState().elapsedMs).toBe(frozenElapsed);
+
+    // Resume restarts timer from accumulated elapsedMs
+    useReadingStore.getState().togglePause();
+    expect(useReadingStore.getState().isPaused).toBe(false);
+    expect(useReadingStore.getState().startedAtMs).not.toBeNull();
+
+    // Finish early moves straight to finished summary
+    useReadingStore.getState().finishSession();
+    expect(useReadingStore.getState().phase).toBe("finished");
+    expect(useReadingStore.getState().isPaused).toBe(false);
+    expect(useReadingStore.getState().results).toHaveLength(1);
+  });
 });
