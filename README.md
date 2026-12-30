@@ -2,7 +2,7 @@
 
 A Next.js (App Router) + TypeScript + Tailwind CSS + Tauri v2 application for practicing Japanese **Hiragana** and **Katakana** via multiple-choice quizzes, typing drills, and continuous reading mode — runnable as a web app, Docker container, or native offline desktop app.
 
-> **Current Phase:** Stage 1 (`v1.2.1` — session-only kana quiz & reading engines; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in cleanly.
+> **Current Phase:** Stage 1 (`v1.3.0` — session-only kana quiz & reading engines; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in cleanly.
 
 ## Features & Status
 

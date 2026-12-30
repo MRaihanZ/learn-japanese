@@ -43,7 +43,7 @@ Follow the approved Stage 1 scope, conventions, and architecture below without i
 
 ### 1. Current Project Status
 
-The core **Stage 1** Hiragana, Katakana, and Mixed Kana quiz & reading experience is implemented and playable across Web, Docker, and Tauri v2 Desktop (`v1.2.1`):
+The core **Stage 1** Hiragana, Katakana, and Mixed Kana quiz & reading experience is implemented and playable across Web, Docker, and Tauri v2 Desktop (`v1.3.0`):
 
 - **Implemented:**
   - Root layout (`app/layout.tsx`) with warm paper theme (`bg-[#faf9f6]`, `#fcfbf9` header/footer, `#2b4c7e` accent), `#2b4c7e` `か` SVG favicon (`app/icon.svg`), `DefaultNavbar` (mobile drawer on `< md` closing on `Escape` and route change), and minimal `Footer` (brand lockup + `MRaihanZ` GitHub credit link; auto-hidden on `*/quiz` and `*/reading`).
