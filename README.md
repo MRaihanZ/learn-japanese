@@ -2,19 +2,19 @@
 
 A Next.js (App Router) + TypeScript + Tailwind CSS + Tauri v2 application for practicing Japanese **Hiragana** and **Katakana** via multiple-choice quizzes, typing drills, and continuous reading mode — runnable as a web app, Docker container, or native offline desktop app.
 
-> **Current Phase:** Stage 1 (`v1.3.0` — session-only kana quiz & reading engines; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in cleanly.
+> **Current Phase:** Stage 1 (`v1.3.1` — session-only kana quiz & reading engines; no accounts, auth, database, or `localStorage` score/history persistence). Structured so Stage 2 (accounts, auth, database, scoreboard) can plug in cleanly.
 
 ## Download Desktop App
 
 Prebuilt offline desktop executables and installers are available on GitHub Releases:
 
-- **Latest Release:** [v1.3.0 — Kana Quiz Desktop (Windows, Linux & macOS)](https://github.com/MRaihanZ/learn-japanese/releases/tag/v1.3.0)
+- **Latest Release:** [v1.3.1 — Kana Quiz Desktop (Windows, Linux & macOS)](https://github.com/MRaihanZ/learn-japanese/releases/tag/v1.3.1)
 
 | Platform | Available Downloads |
 | --- | --- |
-| **Windows (x64)** | Portable (`Kana-Quiz_1.3.0_windows-x64-portable.exe`), NSIS Installer (`Kana-Quiz_1.3.0_windows-x64-setup.exe`), MSI (`Kana-Quiz_1.3.0_windows-x64.msi`) |
-| **Linux (x64)** | AppImage (`Kana-Quiz_1.3.0_linux-x86_64.AppImage`), Debian/Ubuntu (`Kana-Quiz_1.3.0_linux-amd64.deb`), RPM (`Kana-Quiz_1.3.0_linux-x86_64.rpm`) |
-| **macOS (Universal)** | Disk Image (`Kana-Quiz_1.3.0_macos-universal.dmg`), App Archive (`Kana-Quiz_1.3.0_macos-universal.app.tar.gz`) |
+| **Windows (x64)** | Portable (`Kana-Quiz_1.3.1_windows-x64-portable.exe`), NSIS Installer (`Kana-Quiz_1.3.1_windows-x64-setup.exe`), MSI (`Kana-Quiz_1.3.1_windows-x64.msi`) |
+| **Linux (x64)** | AppImage (`Kana-Quiz_1.3.1_linux-x86_64.AppImage`), Debian/Ubuntu (`Kana-Quiz_1.3.1_linux-amd64.deb`), RPM (`Kana-Quiz_1.3.1_linux-x86_64.rpm`) |
+| **macOS (Universal)** | Disk Image (`Kana-Quiz_1.3.1_macos-universal.dmg`), App Archive (`Kana-Quiz_1.3.1_macos-universal.app.tar.gz`) |
 | **Checksums** | `SHA256SUMS.txt` |
 
 ## Features & Status
@@ -35,9 +35,9 @@ Prebuilt offline desktop executables and installers are available on GitHub Rele
 - **Playable Reading Mode (`/hiragana/reading`, `/katakana/reading`, `/hirakata/reading`):**
   - Continuous Monkeytype-style word stream generated dynamically from the user's selected character groups (`app/_lib/reading-engine.ts`, `app/_store/reading-store.ts`), supporting mixed-script kana reading (`Kana → Rōmaji`) and script-badged per-word typing (`Rōmaji → Kana`).
   - Single typing input with live typo prefix feedback, `wanakana` conversion in `Rōmaji → Kana`, multi-character Hepburn/Kunrei alias grading in `Kana → Rōmaji`, `[Space]` / `[Enter]` immediate word progression, pause-accurate **Pause / Resume** timer (paused time excluded from WPM/CPM), early **Finish** button, live WPM/CPM/streak/accuracy tracking, and a post-drill summary with missed/skipped word review.
-- **Automated Tests:** 30 Vitest unit tests across 5 test files covering dataset validation, quiz engine, reading engine, mixed-script mode, setup helpers, and Zustand store transitions (`pnpm test`).
+- **Automated Tests:** 32 Vitest unit tests across 6 test files covering dataset validation, quiz engine, reading engine, mixed-script mode, setup helpers, Zustand store transitions, and Tauri static export segment normalization (`pnpm test`).
 - **Docker Containerization:** Multi-stage standalone `Dockerfile` (Node 22 Alpine, port `3000`), `.dockerignore`, and `docker-compose.yml`.
-- **Desktop App (Tauri v2):** Rust-based desktop shell in `src-tauri/` bundling the static Next.js export (`out/`) into a native offline Windows/macOS/Linux executable & installer without affecting Docker builds.
+- **Desktop App (Tauri v2):** Rust-based desktop shell in `src-tauri/` (with `tauri-plugin-opener` for external links) bundling the static Next.js export (`out/`) into a native offline Windows/macOS/Linux executable & installer without affecting Docker builds.
 
 ### Remaining for Stage 1
 - Build-time raw data sanitization/validation script (`scripts/validate-kana.ts`) for `data/*.sql` and `data/kana.json`.
@@ -119,13 +119,14 @@ app/
     ├── kana.ts                      # Canonical Stage 1 kana & quiz types
     └── reading.ts                   # Reading Mode types
 tests/                               # Vitest unit test suite
+├── build-tauri.test.ts
 ├── kana-data.test.ts
 ├── quiz-engine.test.ts
 ├── quiz-store.test.ts
 ├── reading-engine.test.ts
 └── hirakata.test.ts
 scripts/
-└── build-tauri.mjs                  # Cross-platform TAURI_BUILD=1 static export helper
+└── build-tauri.mjs                  # Cross-platform TAURI_BUILD=1 static export & segment normalizer
 src-tauri/                           # Tauri v2 Rust desktop shell
 ├── Cargo.toml
 ├── Cargo.lock
@@ -183,7 +184,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Running as a Desktop App (Tauri v2)
 
-If you just want to use the desktop app without building from source, download the prebuilt executable or installer from the [v1.3.0 GitHub Release](https://github.com/MRaihanZ/learn-japanese/releases/tag/v1.3.0).
+If you just want to use the desktop app without building from source, download the prebuilt executable or installer from the [v1.3.1 GitHub Release](https://github.com/MRaihanZ/learn-japanese/releases/tag/v1.3.1).
 
 To build locally, you need Rust (`rustup` / `cargo`) and platform native build tools (MSVC C++ Build Tools + WebView2 on Windows). `pnpm tauri:build` automatically runs `pnpm build:tauri` (`TAURI_BUILD=1` static export to `out/`) without affecting Docker's `standalone` build.
 

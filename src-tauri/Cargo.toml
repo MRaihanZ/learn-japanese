@@ -1,6 +1,6 @@
 [package]
 name = "learn-japanese"
-version = "1.3.0"
+version = "1.3.1"
 description = "Practice Japanese Hiragana and Katakana — Quiz & Reading desktop app"
 authors = ["MRaihanZ"]
 license = "Apache-2.0"
