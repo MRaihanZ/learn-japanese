@@ -19,6 +19,7 @@ import {
   DEFAULT_WORD_COUNT,
   clampCharsPerWord,
   clampWordCount,
+  parseNumberInput,
 } from "../_lib/reading-engine";
 import {
   buildMixedReadingConfigFromSelection,
@@ -137,15 +138,21 @@ export default function KanaQuizSetup({
     ? `${hiraganaSelectedCount} Hiragana · ${katakanaSelectedCount} Katakana`
     : undefined;
 
-  const parsedWordCount = clampWordCount(Number(wordCountInput));
-  const parsedCharsPerWord = clampCharsPerWord(Number(charsPerWordInput));
+  const parsedWordCount = clampWordCount(parseNumberInput(wordCountInput));
+  const parsedCharsPerWord = clampCharsPerWord(
+    parseNumberInput(charsPerWordInput),
+  );
 
   function handleWordCountBlur() {
-    setWordCountInput(String(clampWordCount(Number(wordCountInput))));
+    setWordCountInput(
+      String(clampWordCount(parseNumberInput(wordCountInput))),
+    );
   }
 
   function handleCharsPerWordBlur() {
-    setCharsPerWordInput(String(clampCharsPerWord(Number(charsPerWordInput))));
+    setCharsPerWordInput(
+      String(clampCharsPerWord(parseNumberInput(charsPerWordInput))),
+    );
   }
 
   function handleStart() {

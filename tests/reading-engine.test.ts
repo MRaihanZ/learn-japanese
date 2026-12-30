@@ -9,6 +9,7 @@ import {
   generateReadingWords,
   gradeReadingWord,
   isReadingInputPrefixValid,
+  parseNumberInput,
 } from "../app/_lib/reading-engine";
 import {
   buildReadingTitle,
@@ -32,11 +33,14 @@ describe("reading engine", () => {
     expect(clampWordCount(0)).toBe(1);
     expect(clampWordCount(999)).toBe(100);
     expect(clampWordCount(Number.NaN)).toBe(20);
+    expect(clampWordCount(parseNumberInput(""))).toBe(20);
+    expect(clampWordCount(parseNumberInput("   "))).toBe(20);
 
     expect(clampCharsPerWord(4)).toBe(4);
     expect(clampCharsPerWord(-2)).toBe(1);
     expect(clampCharsPerWord(99)).toBe(12);
     expect(clampCharsPerWord(Number.NaN)).toBe(4);
+    expect(clampCharsPerWord(parseNumberInput(""))).toBe(4);
   });
 
   it("generates exact word count and character length from selected pool", () => {

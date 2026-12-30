@@ -29,6 +29,11 @@ export function pickRandomWordLength(rng: RandomFn = Math.random): number {
   return RANDOM_MIN_CHARS_PER_WORD + Math.floor(rng() * span);
 }
 
+export function parseNumberInput(raw: string): number {
+  const trimmed = raw.trim();
+  return trimmed === "" ? Number.NaN : Number(trimmed);
+}
+
 export function clampWordCount(value: number): number {
   if (!Number.isFinite(value)) {
     return DEFAULT_WORD_COUNT;

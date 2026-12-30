@@ -241,15 +241,27 @@ export function normalizeSubmittedAnswer(
     return trimmed.toLowerCase();
   }
 
-  return script === "hiragana"
-    ? toHiragana(trimmed, {
-        useObsoleteKana: true,
-        customKanaMapping: HIRAGANA_KANA_MAP,
-      })
-    : toKatakana(trimmed, {
-        useObsoleteKana: true,
-        customKanaMapping: KATAKANA_KANA_MAP,
-      });
+  // Convert with IMEMode first so "nn" -> "ん" and "nna" -> "んあ" instead of "んん" / "んな",
+  // then finalize a trailing single "n" into "ん" / "ン".
+  const converted =
+    script === "hiragana"
+      ? toHiragana(trimmed, {
+          IMEMode: true,
+          useObsoleteKana: true,
+          customKanaMapping: HIRAGANA_KANA_MAP,
+        })
+      : toKatakana(trimmed, {
+          IMEMode: true,
+          useObsoleteKana: true,
+          customKanaMapping: KATAKANA_KANA_MAP,
+        });
+
+  if (/n$/i.test(converted)) {
+    const trailingN = script === "hiragana" ? "ん" : "ン";
+    return converted.slice(0, -1) + trailingN;
+  }
+
+  return converted;
 }
 
 export function gradeAnswer(

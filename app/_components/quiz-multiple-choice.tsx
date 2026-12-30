@@ -56,6 +56,7 @@ export default function QuizMultipleChoice({
           <button
             key={option.key}
             type="button"
+            data-quiz-choice="true"
             disabled={disabled || Boolean(feedback)}
             aria-pressed={isSelected}
             onClick={onSelect ? () => onSelect(option.key) : undefined}

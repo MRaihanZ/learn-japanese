@@ -33,7 +33,7 @@ export default function ReadingTypingInput({
       return;
     }
 
-    if (event.key === " " || event.key === "Enter") {
+    if (event.key === " " || event.key === "\u3000" || event.key === "Enter") {
       event.preventDefault();
       if (value.trim().length > 0) {
         onSubmit();
@@ -42,8 +42,8 @@ export default function ReadingTypingInput({
   }
 
   function handleChange(nextRaw: string) {
-    // Handle mobile/IME space insertion as word submit when non-empty
-    if (nextRaw.endsWith(" ")) {
+    // Handle mobile/IME space (ASCII or full-width Japanese space) as word submit
+    if (nextRaw.endsWith(" ") || nextRaw.endsWith("\u3000")) {
       const stripped = nextRaw.trim();
       if (stripped.length > 0) {
         onChange(stripped);

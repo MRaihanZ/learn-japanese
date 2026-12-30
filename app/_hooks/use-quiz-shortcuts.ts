@@ -55,6 +55,13 @@ export function useQuizShortcuts({
       }
 
       if (event.key === "Enter" && canConfirm) {
+        const interactiveAncestor = target?.closest("button, a");
+        if (
+          interactiveAncestor &&
+          !interactiveAncestor.hasAttribute("data-quiz-choice")
+        ) {
+          return;
+        }
         event.preventDefault();
         onConfirm();
       }

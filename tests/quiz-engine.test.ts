@@ -8,6 +8,7 @@ import {
   fisherYatesShuffle,
   generateDistractors,
   gradeAnswer,
+  normalizeSubmittedAnswer,
   pickNextInfinityItem,
 } from "../app/_lib/quiz-engine";
 import type { QuizConfig } from "../app/_types/kana";
@@ -138,7 +139,18 @@ describe("quiz engine", () => {
     const dzuItem = HIRAGANA_ITEMS.find((item) => item.kana === "づ")!;
 
     expect(gradeAnswer(nItem, "n", "romaji-to-kana").isCorrect).toBe(true);
+    expect(gradeAnswer(nItem, "nn", "romaji-to-kana").isCorrect).toBe(true);
+    expect(gradeAnswer(nItem, "n'", "romaji-to-kana").isCorrect).toBe(true);
     expect(gradeAnswer(nItem, "ん", "romaji-to-kana").isCorrect).toBe(true);
+    expect(
+      normalizeSubmittedAnswer("kann", "hiragana", "romaji-to-kana"),
+    ).toBe("かん");
+    expect(
+      normalizeSubmittedAnswer("kanna", "hiragana", "romaji-to-kana"),
+    ).toBe("かんあ");
+    expect(
+      normalizeSubmittedAnswer("kann", "katakana", "romaji-to-kana"),
+    ).toBe("カン");
     expect(gradeAnswer(wiItem, "wi", "romaji-to-kana").isCorrect).toBe(true);
     expect(gradeAnswer(dzuItem, "dzu", "romaji-to-kana").isCorrect).toBe(true);
     expect(gradeAnswer(dzuItem, "du", "romaji-to-kana").isCorrect).toBe(true);
