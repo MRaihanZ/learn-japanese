@@ -86,7 +86,7 @@ This project uses a **root-level `app/` directory** (there is no `src/` folder; 
   - `app/hirakata/page.tsx`, `app/hirakata/quiz/page.tsx`, & `app/hirakata/reading/page.tsx`
 - `app/_components/` — Private folder for presentation-focused UI components (kebab-case filenames, PascalCase default exports):
   - Navigation/Chrome: `default-navbar.tsx` (Client Component hiding global navbar on `*/quiz` and `*/reading`), `navbar.tsx` (default nav + mobile drawer + quiz/reading HUD with pause/resume control), `footer.tsx` (minimal brand & credit bar; hidden on `*/quiz` and `*/reading`), `session-paused-card.tsx` (shared paused overlay card for quiz & reading sessions)
-  - Home/Setup: `script-card.tsx`, `kana-quiz-setup.tsx`, `setup-config-sidebar.tsx`, `kana-group-selector.tsx` *(currently unused)*, `group-selection-card.tsx`, `group-filter-button.tsx`, `kana-char-tile.tsx`
+  - Home/Setup: `script-card.tsx`, `kana-quiz-setup.tsx`, `setup-config-sidebar.tsx`, `group-selection-card.tsx`, `group-filter-button.tsx`, `kana-char-tile.tsx`
   - Quiz UI: `quiz-session.tsx`, `quiz-progress-bar.tsx`, `quiz-question-card.tsx`, `quiz-multiple-choice.tsx`, `quiz-typing-input.tsx`, `quiz-action-bar.tsx`, `quiz-summary.tsx`
   - Reading UI: `reading-session.tsx`, `reading-word-stream.tsx`, `reading-typing-input.tsx`, `reading-summary.tsx`
 - `app/_lib/` — Pure, framework-agnostic quiz & reading engines, validation, setup helpers, and formatters (`kana-validation.ts`, `quiz-engine.ts`, `quiz-setup.ts`, `quiz-format.ts`, `reading-engine.ts`, `reading-setup.ts`, `reading-format.ts`).
@@ -101,9 +101,8 @@ Keep UI components clean and thin; put pure logic in `app/_lib/`, session state 
 
 ### 4. Known Issues & Notes to Be Aware Of
 
-1. **Unused component:** `app/_components/kana-group-selector.tsx` is unused; its functionality lives in `app/_components/kana-quiz-setup.tsx` + `app/_lib/quiz-setup.ts`.
-2. **Audio deferred:** `QuizQuestionCard` only renders the `"Listen [Space]"` button when `onListen` is passed (hidden in Stage 1).
-3. **Commented-out nav links:** `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
+1. **Audio deferred:** `QuizQuestionCard` only renders the `"Listen [Space]"` button when `onListen` is passed (hidden in Stage 1).
+2. **Commented-out nav links:** `Navbar` has commented-out `/about` and `/stats` links (keep deferred out of Stage 1).
 
 ### 5. Source Data & Sanitization Pipeline
 

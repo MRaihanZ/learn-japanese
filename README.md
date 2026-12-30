@@ -65,7 +65,6 @@ app/
 │   ├── script-card.tsx              # Home script selection card
 │   ├── kana-quiz-setup.tsx          # Interactive group, Quiz Mode & Reading Mode setup UI
 │   ├── setup-config-sidebar.tsx     # Shared configuration & summary sidebar
-│   ├── kana-group-selector.tsx      # Standalone group selector (currently unused)
 │   ├── group-selection-card.tsx     # Selectable character group card
 │   ├── group-filter-button.tsx      # Filter pill button
 │   ├── kana-char-tile.tsx           # Individual kana/rōmaji preview tile
