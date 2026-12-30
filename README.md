@@ -187,6 +187,8 @@ Windows build outputs:
 
 *(Tip: on a clean Rust compile, you can cap CPU usage with `CARGO_BUILD_JOBS=4` — e.g. `$env:CARGO_BUILD_JOBS=4; pnpm tauri:build` in PowerShell.)*
 
+Automated GitHub Releases (`.github/workflows/release.yml`) build and publish **Windows** (Portable `.exe`, NSIS, MSI), **Linux** (`.AppImage`, `.deb`, `.rpm`), and **macOS Universal** (`.dmg`, `.app.tar.gz`) binaries plus `SHA256SUMS.txt` whenever a `v*` tag is pushed.
+
 ### Running with Docker
 
 ```bash
