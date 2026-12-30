@@ -60,6 +60,7 @@ The core **Stage 1** Hiragana & Katakana quiz experience is implemented and play
   - Interactive Hiragana, Katakana, and Mixed Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`, `app/hirakata/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`) and independent per-script Hiragana/Katakana tabs on `/hirakata`, live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`, `app/hirakata/quiz/page.tsx`) via `QuizSession` (2×2 responsive multiple choice, `wanakana` typing, pause/resume via `SessionPausedCard`, early `Finish` in Classic & Infinity), and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`, `app/hirakata/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, `Random (2–5)` or `Custom (1–12)` chars/word, Kana↔Rōmaji direction, live prefix validation, `[Space]`/`[Enter]` word advance, pause/resume, early `Finish`, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
   - Vitest configuration (`vitest.config.mts`, `pnpm test`, `pnpm test:watch`) with 30 unit tests across 5 files in `tests/`.
   - Multi-stage standalone Docker setup (`Dockerfile`, `.dockerignore`, `docker-compose.yml`, `output: "standalone"` in `next.config.ts`) exposing port `3000`.
+  - Tauri v2 Rust desktop shell (`src-tauri/`, `scripts/build-tauri.mjs`, `@tauri-apps/cli`), using `TAURI_BUILD=1` in `next.config.ts` to emit a static export (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`, disabling `cacheComponents`/`partialPrefetching` during static export) while keeping Docker/web `standalone` builds intact.
 - **Not Yet Implemented (Remaining Stage 1 Work):**
   - Build-time raw data sanitizer/validator (`scripts/validate-kana.ts`) for `data/hiragana.sql`, `data/katakana.sql`, and `data/kana.json` (deferred for now while using the curated 106-character-per-script dataset).
 
@@ -67,13 +68,14 @@ The core **Stage 1** Hiragana & Katakana quiz experience is implemented and play
 
 - **Framework:** Next.js `16.5.3` (App Router) + React `19.3.1` + TypeScript `^5` (`strict: true`).
 - **Styling:** Tailwind CSS `4.3.3` via `@tailwindcss/turbopack` (`4.3.3`) configured in `next.config.ts` and loaded via `@import "tailwindcss";` in `app/globals.css`.
-- **Next.js Config (`next.config.ts`):** Enables `output: "standalone"`, `cacheComponents: true`, `partialPrefetching: true`, `experimental.agentFeedback: true`, and `@tailwindcss/turbopack`. `app/layout.tsx` uses Next.js 16's `LayoutProps<"/">`. Always check `node_modules/next/dist/docs/` before modifying Next.js config, routing, or caching/Suspense boundaries.
+- **Next.js Config (`next.config.ts`):** Dual-target config: default web/Docker mode enables `output: "standalone"`, `cacheComponents: true`, and `partialPrefetching: true`; Tauri mode (`TAURI_BUILD=1`) switches to `output: "export"`, `trailingSlash: true`, and `images: { unoptimized: true }`. Both modes keep `experimental.agentFeedback: true` and `@tailwindcss/turbopack`. `app/layout.tsx` uses Next.js 16's `LayoutProps<"/">`. Always check `node_modules/next/dist/docs/` before modifying Next.js config, routing, or caching/Suspense boundaries.
 - **Package Manager:** `pnpm` (`pnpm@12.18.0`); `pnpm-workspace.yaml` allows `esbuild` build scripts (`sharp` and `unrs-resolver` disabled).
 - **State Management:** `zustand` (`^5.1.1`) in `app/_store/quiz-store.ts` & `app/_store/reading-store.ts` — session state only; **no** `localStorage` score/history persistence in Stage 1.
 - **Typing Input:** `wanakana` (`^5.3.1`) for real-time rōmaji-to-kana conversion (`IMEMode`, `useObsoleteKana`, custom `dzu` mapping) and answer normalization.
 - **Testing & Scripts:** `vitest` (`^5.1.2`, configured in `vitest.config.mts`) and `tsx` (`^4.23.16`).
-- **Linting:** ESLint `^10` flat config (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript`.
-- **Containerization:** Multi-stage `Dockerfile` (Node 22 Alpine + `output: "standalone"`, port `3000`), `.dockerignore`, and `docker-compose.yml` (`3000:3000`), structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in cleanly.
+- **Linting:** ESLint `^10` flat config (`eslint.config.mjs`) with `eslint-config-next/core-web-vitals` and `eslint-config-next/typescript` (ignoring `src-tauri/**`).
+- **Containerization:** Multi-stage `Dockerfile` (Node 22 Alpine + `output: "standalone"`, port `3000`), `.dockerignore` (excludes `src-tauri`), and `docker-compose.yml` (`3000:3000`), structured so Stage 2 (accounts, auth, DB, scoreboard) can plug in cleanly.
+- **Desktop Packaging:** Tauri v2 (`src-tauri/`, `@tauri-apps/cli`) bundling the static `out/` build into native offline desktop binaries/installers.
 
 ### 3. Directory Structure & Conventions
 
@@ -95,6 +97,8 @@ This project uses a **root-level `app/` directory** (there is no `src/` folder; 
 - `app/_data/` — Curated UI group JSONs (`hiragana-groups.json`, `katakana-groups.json`) and canonical normalized dataset (`kana.ts`).
 - `app/_types/` — Shared TypeScript types (`kana-group.ts`, `kana.ts`, `reading.ts`).
 - `tests/` — Vitest unit tests (`kana-data.test.ts`, `quiz-engine.test.ts`, `quiz-store.test.ts`, `reading-engine.test.ts`, `hirakata.test.ts`).
+- `scripts/` — Build helper scripts (`build-tauri.mjs`).
+- `src-tauri/` — Tauri v2 Rust desktop shell (`Cargo.toml`, `build.rs`, `tauri.conf.json`, `capabilities/default.json`, `icons/`, `src/lib.rs`, `src/main.rs`).
 - `data/` — Raw external datasets (currently untracked in git; not imported directly by `app/`).
 
 Keep UI components clean and thin; put pure logic in `app/_lib/`, session state in `app/_store/`, and side-effects in `app/_hooks/`.
@@ -167,11 +171,14 @@ export interface QuizConfig {
 ### 7. Commands
 
 - `pnpm dev` — Start the Next.js development server
-- `pnpm build` — Run production build
+- `pnpm build` — Run production build (standalone output)
+- `pnpm build:tauri` — Run static export build (`out/`) for Tauri desktop
 - `pnpm start` — Start production server
 - `pnpm lint` — Run ESLint
 - `pnpm test` — Run Vitest unit tests once
 - `pnpm test:watch` — Run Vitest in watch mode
+- `pnpm tauri:dev` — Run Tauri desktop app in dev mode
+- `pnpm tauri:build` — Build native Tauri desktop binary & installers
 - *(Planned)* Add kana validation (`tsx scripts/validate-kana.ts`) script to `package.json` when implementing the raw `data/` pipeline.
 
 ### 8. Stage 1 Scope Guardrails

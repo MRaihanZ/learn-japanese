@@ -24,6 +24,7 @@ A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicin
   - Single typing input with live typo prefix feedback, `wanakana` conversion in `Rōmaji → Kana`, multi-character Hepburn/Kunrei alias grading in `Kana → Rōmaji`, `[Space]` / `[Enter]` immediate word progression, pause-accurate **Pause / Resume** timer (paused time excluded from WPM/CPM), early **Finish** button, live WPM/CPM/streak/accuracy tracking, and a post-drill summary with missed/skipped word review.
 - **Automated Tests:** 30 Vitest unit tests across 5 test files covering dataset validation, quiz engine, reading engine, mixed-script mode, setup helpers, and Zustand store transitions (`pnpm test`).
 - **Docker Containerization:** Multi-stage standalone `Dockerfile` (Node 22 Alpine, port `3000`), `.dockerignore`, and `docker-compose.yml`.
+- **Desktop App (Tauri v2):** Rust-based desktop shell in `src-tauri/` bundling the static Next.js export (`out/`) into a native offline Windows/macOS/Linux executable & installer without affecting Docker builds.
 
 ### Remaining for Stage 1
 - Build-time raw data sanitization/validation script (`scripts/validate-kana.ts`) for `data/*.sql` and `data/kana.json`.
@@ -35,6 +36,7 @@ A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicin
 - **State:** Zustand `5` (session state only — no `localStorage` persistence in Stage 1)
 - **Typing Input:** `wanakana` `5` (real-time rōmaji-to-kana conversion and answer normalization)
 - **Testing & Tooling:** Vitest `5`, `tsx`, ESLint `10` (`eslint-config-next`)
+- **Desktop Shell:** Tauri v2 (`@tauri-apps/cli`, Rust `src-tauri/`)
 - **Package Manager:** `pnpm` (`pnpm@12.18.0`)
 
 ## Project Structure
@@ -109,6 +111,17 @@ tests/                               # Vitest unit test suite
 ├── quiz-store.test.ts
 ├── reading-engine.test.ts
 └── hirakata.test.ts
+scripts/
+└── build-tauri.mjs                  # Cross-platform TAURI_BUILD=1 static export helper
+src-tauri/                           # Tauri v2 Rust desktop shell
+├── Cargo.toml
+├── build.rs
+├── tauri.conf.json
+├── capabilities/default.json
+├── icons/
+└── src/
+    ├── lib.rs
+    └── main.rs
 data/                                # Raw source datasets (not imported by app/)
 ├── hiragana.sql
 ├── katakana.sql
@@ -145,11 +158,26 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Scripts
 
 - `pnpm dev` — Start the Next.js development server
-- `pnpm build` — Build for production (standalone output)
+- `pnpm build` — Build for production (standalone output for web/Docker)
+- `pnpm build:tauri` — Build static export (`out/`) for Tauri desktop
 - `pnpm start` — Start the production server
 - `pnpm lint` — Run ESLint
 - `pnpm test` — Run Vitest unit tests
 - `pnpm test:watch` — Run Vitest in watch mode
+- `pnpm tauri:dev` — Run the Tauri desktop app in development mode
+- `pnpm tauri:build` — Build the native Tauri desktop executable & installer
+
+### Running as a Desktop App (Tauri v2)
+
+Requires Rust (`rustup` / `cargo`) and platform native build tools (MSVC C++ Build Tools + WebView2 on Windows).
+
+```bash
+# Development window (hot reloads against Next.js dev server)
+pnpm tauri:dev
+
+# Production desktop binary & installer (output in src-tauri/target/release/)
+pnpm tauri:build
+```
 
 ### Running with Docker
 
