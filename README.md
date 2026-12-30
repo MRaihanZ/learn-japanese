@@ -18,11 +18,11 @@ A Next.js (App Router) + TypeScript + Tailwind CSS web application for practicin
 - **Playable Quiz Flow (`/hiragana/quiz`, `/katakana/quiz`, `/hirakata/quiz`):**
   - Session-only Zustand store (`app/_store/quiz-store.ts`) wired from setup to live quiz play (direct visits or refreshes without an active session redirect cleanly back to setup).
   - Decoupled pure quiz engine (`app/_lib/quiz-engine.ts`) with pool filtering, Fisher-Yates shuffle, distinct distractor generation (including small-pool fallback), Hepburn/Kunrei alias grading, and real-time `wanakana` rōmaji-to-kana typing input (automatically converting per target script in mixed mode).
-  - Keyboard shortcuts (`[1–4]` / `[A–D]` + `[Enter]`), live accuracy/streak/timer HUD, brief 800ms inline answer feedback with auto-advance, and a post-session summary screen with missed/skipped character review.
+  - Responsive 2×2 multiple-choice grid (mobile & desktop), keyboard shortcuts (`[1–4]` / `[A–D]` + `[Enter]`), live accuracy/streak/timer HUD with **Pause / Resume** timer control, brief 800ms inline answer feedback with auto-advance, early **Finish** button in both Classic & Infinity modes, and a post-session summary screen with missed/skipped character review.
 - **Playable Reading Mode (`/hiragana/reading`, `/katakana/reading`, `/hirakata/reading`):**
   - Continuous Monkeytype-style word stream generated dynamically from the user's selected character groups (`app/_lib/reading-engine.ts`, `app/_store/reading-store.ts`), supporting mixed-script kana reading (`Kana → Rōmaji`) and script-badged per-word typing (`Rōmaji → Kana`).
-  - Single typing input with live typo prefix feedback, `wanakana` conversion in `Rōmaji → Kana`, multi-character Hepburn/Kunrei alias grading in `Kana → Rōmaji`, `[Space]` / `[Enter]` immediate word progression, live WPM, CPM, streak, and accuracy tracking, plus a post-drill summary with missed/skipped word review.
-- **Automated Tests:** Vitest unit tests covering dataset validation, quiz engine, reading engine, setup helpers, and Zustand store transitions (`pnpm test`).
+  - Single typing input with live typo prefix feedback, `wanakana` conversion in `Rōmaji → Kana`, multi-character Hepburn/Kunrei alias grading in `Kana → Rōmaji`, `[Space]` / `[Enter]` immediate word progression, pause-accurate **Pause / Resume** timer (paused time excluded from WPM/CPM), early **Finish** button, live WPM/CPM/streak/accuracy tracking, and a post-drill summary with missed/skipped word review.
+- **Automated Tests:** 30 Vitest unit tests across 5 test files covering dataset validation, quiz engine, reading engine, mixed-script mode, setup helpers, and Zustand store transitions (`pnpm test`).
 - **Docker Containerization:** Multi-stage standalone `Dockerfile` (Node 22 Alpine, port `3000`), `.dockerignore`, and `docker-compose.yml`.
 
 ### Remaining for Stage 1
@@ -59,8 +59,9 @@ app/
 │   └── reading/page.tsx             # Mixed Hiragana & Katakana reading drill route
 ├── _components/                     # Shared UI components
 │   ├── default-navbar.tsx           # Hides global navbar on */quiz and */reading routes
-│   ├── navbar.tsx                   # Default header, mobile drawer & quiz/reading HUD header
-│   ├── footer.tsx                   # Site footer
+│   ├── navbar.tsx                   # Default header, mobile drawer & quiz/reading HUD with pause
+│   ├── footer.tsx                   # Minimal brand & credit footer (hidden on */quiz & */reading)
+│   ├── session-paused-card.tsx      # Shared paused-timer card for Quiz & Reading sessions
 │   ├── script-card.tsx              # Home script selection card
 │   ├── kana-quiz-setup.tsx          # Interactive group, Quiz Mode & Reading Mode setup UI
 │   ├── setup-config-sidebar.tsx     # Shared configuration & summary sidebar
@@ -181,10 +182,11 @@ Planned build-time sanitizer/validation script (`scripts/validate-kana.ts`) → 
 4. Normalize placeholder romaji like `(pause)`, `(wa)`, `(wu)` into `acceptedRomaji` aliases + `displayNote`, and reconcile romanization inconsistencies (e.g., `フ` listed as `hu` in `katakana.sql` vs `ふ` as `fu` in `hiragana.sql`).
 5. Validate Unicode script ranges per `script` (`hiragana` vs `katakana`).
 
-## Canonical Data Model (Planned)
+## Canonical Data Model (`app/_types/kana.ts`)
 
 ```ts
 export type KanaScript = 'hiragana' | 'katakana';
+export type PracticeScript = KanaScript | 'hirakata';
 export type KanaGroup =
   | 'gojuuon'
   | 'dakuon'
@@ -225,8 +227,8 @@ export interface QuizConfig {
 
 ## Roadmap
 
-- **Stage 1 (Current):** Interactive Hiragana & Katakana setup UI, canonical sanitized kana dataset (`scripts/validate-kana.ts`), decoupled quiz engine, Zustand session store, multiple-choice & `wanakana` typing modes, Vitest test suite, and multi-stage standalone `Dockerfile`.
-- **Stage 2 (Planned):** Accounts, authentication, database persistence, scoreboard/stats, and future study modules plugged into the Stage 1 quiz engine.
+- **Stage 1 (Current):** Playable Hiragana, Katakana & Mixed `/hirakata` Quiz and Reading modes, decoupled engines, Zustand session stores, `wanakana` typing input, pause/resume & finish controls, Vitest test suite, and multi-stage standalone Docker setup. *(Remaining: build-time raw `data/` sanitizer `scripts/validate-kana.ts`.)*
+- **Stage 2 (Planned):** Accounts, authentication, database persistence, scoreboard/stats, and future study modules plugged into the Stage 1 engines.
 
 ## Credits & License
 

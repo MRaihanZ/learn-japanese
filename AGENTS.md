@@ -46,19 +46,19 @@ Follow the approved Stage 1 scope, conventions, and architecture below without i
 The core **Stage 1** Hiragana & Katakana quiz experience is implemented and playable:
 
 - **Implemented:**
-  - Root layout (`app/layout.tsx`) with warm paper theme (`bg-[#faf9f6]`, `#fcfbf9` header, `#2b4c7e` accent), `DefaultNavbar`, and `Footer`.
+  - Root layout (`app/layout.tsx`) with warm paper theme (`bg-[#faf9f6]`, `#fcfbf9` header/footer, `#2b4c7e` accent), `DefaultNavbar` (mobile drawer on `< md`), and minimal `Footer` (brand lockup + `MRaihanZ` GitHub credit link; auto-hidden on `*/quiz` and `*/reading`).
   - Home script-selection page (`app/page.tsx`) with links to `/hiragana`, `/katakana`, and `/hirakata`.
-  - Canonical types (`app/_types/kana.ts`) and normalized curated 212-item kana dataset (`app/_data/kana.ts`, derived from `app/_data/hiragana-groups.json` & `app/_data/katakana-groups.json` — 27 groups / 106 characters per script: 46 Gojūon, 20 Dakuon, 5 Handakuon, 33 Yōon, 2 Archaic, with canonical `romaji`, `acceptedRomaji` aliases, deterministic IDs, and disambiguation notes).
+  - Canonical types (`app/_types/kana.ts`, `app/_types/reading.ts`) and normalized curated 212-item kana dataset (`app/_data/kana.ts`, derived from `app/_data/hiragana-groups.json` & `app/_data/katakana-groups.json` — 27 groups / 106 characters per script: 46 Gojūon, 20 Dakuon, 5 Handakuon, 33 Yōon, 2 Archaic, with canonical `romaji`, `acceptedRomaji` aliases, deterministic IDs, and disambiguation notes).
   - Decoupled pure libraries in `app/_lib/`:
     - `kana-validation.ts` — Unicode range, duplicate, and alias integrity checks.
     - `quiz-engine.ts` — pool filtering, Fisher-Yates shuffle, distinct distractor generation with small-pool fallback, `wanakana` typing conversion, answer grading, and session stats.
-    - `quiz-setup.ts` — group/category selection math and `QuizConfig` builder.
+    - `quiz-setup.ts` — single-script & mixed-script group/category selection math and `QuizConfig` builders.
     - `quiz-format.ts` — timer, title, prompt, and spoiler-free subtitle formatters.
-    - `reading-engine.ts` — multi-character random kana word generation (avoiding ambiguous `ん` placement, disambiguating `ぢ`/`づ`), multi-character Hepburn/Kunrei alias grading, live prefix typo validation, and WPM/CPM/accuracy stats.
-    - `reading-setup.ts` & `reading-format.ts` — Reading Mode presets, `ReadingConfig` builder, and HUD title/hint formatters.
-  - Session-only Zustand stores (`app/_store/quiz-store.ts`, `app/_store/reading-store.ts`, no `localStorage`) and dedicated side-effect hooks (`app/_hooks/use-quiz-timer.ts`, `use-quiz-shortcuts.ts`, `use-quiz-auto-advance.ts`, `use-reading-timer.ts`).
-  - Interactive Hiragana, Katakana, and Mixed Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`, `app/hirakata/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`) and independent per-script Hiragana/Katakana tabs on `/hirakata`, live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`, `app/hirakata/quiz/page.tsx`) via `QuizSession`, and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`, `app/hirakata/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, `Random (2–5)` or `Custom (1–12)` chars/word, Kana↔Rōmaji direction, live prefix validation, `[Space]`/`[Enter]` word advance, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
-  - Vitest configuration (`vitest.config.mts`, `pnpm test`, `pnpm test:watch`) with unit tests in `tests/`.
+    - `reading-engine.ts` — multi-character random kana word generation (avoiding ambiguous `ん` placement, disambiguating `ぢ`/`づ`, supporting `Random (2–5)` or `Custom (1–12)` word lengths and per-word script selection in mixed `romaji-to-kana`), multi-character Hepburn/Kunrei alias grading, live prefix typo validation, and WPM/CPM/accuracy stats.
+    - `reading-setup.ts` & `reading-format.ts` — Reading Mode presets, `ReadingConfig` builders, and HUD title/length/hint formatters.
+  - Session-only Zustand stores (`app/_store/quiz-store.ts`, `app/_store/reading-store.ts`, no `localStorage`) with **Pause / Resume** timer support (`isPaused`, `togglePause`, pause-safe accumulated elapsed time in Reading Mode) and early **Finish** (`finishSession`), paired with dedicated side-effect hooks (`app/_hooks/use-quiz-timer.ts`, `use-quiz-shortcuts.ts`, `use-quiz-auto-advance.ts`, `use-reading-timer.ts`).
+  - Interactive Hiragana, Katakana, and Mixed Hiragana & Katakana setup (`app/hiragana/page.tsx`, `app/katakana/page.tsx`, `app/hirakata/page.tsx`) with a **Game Type** switcher (`Quiz Mode` | `Reading Mode`) and independent per-script Hiragana/Katakana tabs on `/hirakata`, live quiz routes (`app/hiragana/quiz/page.tsx`, `app/katakana/quiz/page.tsx`, `app/hirakata/quiz/page.tsx`) via `QuizSession` (2×2 responsive multiple choice, `wanakana` typing, pause/resume via `SessionPausedCard`, early `Finish` in Classic & Infinity), and live Monkeytype-style continuous reading routes (`app/hiragana/reading/page.tsx`, `app/katakana/reading/page.tsx`, `app/hirakata/reading/page.tsx`) via `ReadingSession` (configurable total words `1–100` with presets `10/20/30/50`, `Random (2–5)` or `Custom (1–12)` chars/word, Kana↔Rōmaji direction, live prefix validation, `[Space]`/`[Enter]` word advance, pause/resume, early `Finish`, WPM/CPM/accuracy tracking, and `ReadingSummary` review).
+  - Vitest configuration (`vitest.config.mts`, `pnpm test`, `pnpm test:watch`) with 30 unit tests across 5 files in `tests/`.
   - Multi-stage standalone Docker setup (`Dockerfile`, `.dockerignore`, `docker-compose.yml`, `output: "standalone"` in `next.config.ts`) exposing port `3000`.
 - **Not Yet Implemented (Remaining Stage 1 Work):**
   - Build-time raw data sanitizer/validator (`scripts/validate-kana.ts`) for `data/hiragana.sql`, `data/katakana.sql`, and `data/kana.json` (deferred for now while using the curated 106-character-per-script dataset).
@@ -85,7 +85,7 @@ This project uses a **root-level `app/` directory** (there is no `src/` folder; 
   - `app/katakana/page.tsx`, `app/katakana/quiz/page.tsx`, & `app/katakana/reading/page.tsx`
   - `app/hirakata/page.tsx`, `app/hirakata/quiz/page.tsx`, & `app/hirakata/reading/page.tsx`
 - `app/_components/` — Private folder for presentation-focused UI components (kebab-case filenames, PascalCase default exports):
-  - Navigation/Chrome: `default-navbar.tsx` (Client Component hiding global navbar on `*/quiz` and `*/reading`), `navbar.tsx` (default nav + mobile drawer + quiz/reading HUD mode), `footer.tsx`
+  - Navigation/Chrome: `default-navbar.tsx` (Client Component hiding global navbar on `*/quiz` and `*/reading`), `navbar.tsx` (default nav + mobile drawer + quiz/reading HUD with pause/resume control), `footer.tsx` (minimal brand & credit bar; hidden on `*/quiz` and `*/reading`), `session-paused-card.tsx` (shared paused overlay card for quiz & reading sessions)
   - Home/Setup: `script-card.tsx`, `kana-quiz-setup.tsx`, `setup-config-sidebar.tsx`, `kana-group-selector.tsx` *(currently unused)*, `group-selection-card.tsx`, `group-filter-button.tsx`, `kana-char-tile.tsx`
   - Quiz UI: `quiz-session.tsx`, `quiz-progress-bar.tsx`, `quiz-question-card.tsx`, `quiz-multiple-choice.tsx`, `quiz-typing-input.tsx`, `quiz-action-bar.tsx`, `quiz-summary.tsx`
   - Reading UI: `reading-session.tsx`, `reading-word-stream.tsx`, `reading-typing-input.tsx`, `reading-summary.tsx`
@@ -122,10 +122,11 @@ Build a build-time sanitizer/validation script (`scripts/validate-kana.ts`) that
 
 ### 6. Canonical Data Model
 
-Current UI setup cards use `app/_types/kana-group.ts` (`KanaGroupCategory`, `KanaGroupItem`, `KanaGroupCardData`). When implementing the sanitized dataset, Zustand store, and quiz engine, use and unify around the canonical model (`app/_types/kana.ts`):
+Current UI setup cards use `app/_types/kana-group.ts` (`KanaGroupCategory`, `KanaGroupItem`, `KanaGroupCardData`), Reading Mode extends the config in `app/_types/reading.ts` (`GameType`, `WordLengthMode`, `ReadingConfig`, `ReadingWord`), and the core canonical model lives in `app/_types/kana.ts`:
 
 ```ts
 export type KanaScript = 'hiragana' | 'katakana';
+export type PracticeScript = KanaScript | 'hirakata';
 export type KanaGroup =
   | 'gojuuon'
   | 'dakuon'
