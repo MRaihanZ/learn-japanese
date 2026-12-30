@@ -30,8 +30,10 @@ export interface NavbarProps {
 
 export default function Navbar({ quiz }: NavbarProps) {
   const pathname = usePathname();
+  const normalizedPath =
+    pathname && pathname !== "/" ? pathname.replace(/\/+$/, "") : pathname;
   const [menuOpenedAtPath, setMenuOpenedAtPath] = useState<string | null>(null);
-  const mobileMenuOpen = menuOpenedAtPath === pathname;
+  const mobileMenuOpen = menuOpenedAtPath === normalizedPath;
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -218,7 +220,7 @@ export default function Navbar({ quiz }: NavbarProps) {
         {/* Desktop navigation */}
         <div className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = normalizedPath === item.href;
             return (
               <Link
                 key={item.href}
@@ -265,7 +267,7 @@ export default function Navbar({ quiz }: NavbarProps) {
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           onClick={() =>
             setMenuOpenedAtPath((prev) =>
-              prev === pathname ? null : (pathname ?? ""),
+              prev === normalizedPath ? null : (normalizedPath ?? ""),
             )
           }
           className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 shadow-2xs transition-colors hover:bg-stone-50 hover:text-stone-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2b4c7e] focus-visible:ring-offset-1 md:hidden"
@@ -309,7 +311,7 @@ export default function Navbar({ quiz }: NavbarProps) {
         >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive = normalizedPath === item.href;
               return (
                 <Link
                   key={item.href}

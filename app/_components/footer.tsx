@@ -4,8 +4,13 @@ import { usePathname } from "next/navigation";
 
 export default function Footer() {
   const pathname = usePathname();
+  const normalizedPath =
+    pathname && pathname !== "/" ? pathname.replace(/\/+$/, "") : pathname;
 
-  if (pathname?.endsWith("/quiz") || pathname?.endsWith("/reading")) {
+  if (
+    normalizedPath?.endsWith("/quiz") ||
+    normalizedPath?.endsWith("/reading")
+  ) {
     return null;
   }
 
